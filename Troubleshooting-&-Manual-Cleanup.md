@@ -1,8 +1,3 @@
-Solutions for common issues and manual removal if the "Factory Reset" was missed.
-
-```markdown
-# Troubleshooting
-
 ### Watchdog Status: "Initializing"
 The service is waiting for an IP address from your router. It will switch to **"Active"** automatically once the network is ready.
 
