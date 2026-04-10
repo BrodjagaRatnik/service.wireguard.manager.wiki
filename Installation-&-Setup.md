@@ -2,7 +2,7 @@
 
 ### 1. Install the Repository
 To receive automatic updates, install our official repository first.
-* **Download**: [Doemela Repo ZIP](https://github.com)
+* **Download**: [**Download Doemela Repo ZIP**](https://github.com/BrodjagaRatnik/doemela-kodi-repo/tree/main/zips/repository.doemela).
 * **Action**: In Kodi, go to **Add-ons** > **Install from zip file** and select the ZIP.
 * **Final Step**: Go to **Install from repository** > **Doemela Repo** > **Program Add-ons** > **WireGuard Manager**.
 
