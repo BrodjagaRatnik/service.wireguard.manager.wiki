@@ -1,0 +1,14 @@
+# WireGuard Manager for NordVPN (LibreELEC)
+
+Welcome to the **WireGuard Manager** wiki. This addon is a lightweight service for **LibreELEC 12+ (Kodi 21 Omega)** that manages NordVPN connections natively via `connmanctl`.
+
+### Why use WireGuard Manager?
+* **Native Performance**: Faster and more stable than traditional OpenVPN addons.
+* **OS-Level Integration**: Uses systemd for background monitoring.
+* **Simplicity**: Managed directly within Kodi with native remote shortcuts.
+
+### Quick Links
+* [[Installation & Setup]]
+* [[Shortcuts & Logs]]
+* [[Troubleshooting & Manual Cleanup]]
+
