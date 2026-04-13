@@ -15,5 +15,6 @@ systemctl disable vpn-watchdog.service
 rm /storage/.config/system.d/vpn-watchdog.service
 rm /storage/.kodi/userdata/keymaps/wireguard_manager_key.xml
 rm /storage/.config/wireguard/nord_*.config
+rm /storage/.config/wireguard/template.config
 systemctl daemon-reload
 ```
