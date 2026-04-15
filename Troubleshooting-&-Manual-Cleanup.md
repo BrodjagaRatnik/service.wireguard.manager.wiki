@@ -1,3 +1,23 @@
+## 🛠️ Manual Commands (SSH)
+
+If you need to manage the service or troubleshoot via terminal, use these commands:
+
+### Service Management
+Check the status of the background watchdog
+```bash
+systemctl status vpn-watchdog.service
+```
+Restart the watchdog after manual code changes
+```bash
+systemctl restart vpn-watchdog.service
+```
+Manually trigger a failover test (requires kodi-send)
+```bash
+kodi-send --action='RunScript("/storage/.kodi/addons/service.wireguard.manager/resources/lib/reconnect_helper.py")'
+```
+
+---
+
 ### Watchdog Status: "Initializing"
 The service is waiting for an IP address from your router. It will switch to **"Active"** automatically once the network is ready.
 
