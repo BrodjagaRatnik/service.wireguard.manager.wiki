@@ -19,17 +19,3 @@ To check the status of the background system service (useful for testing cable p
 ```bash
 journalctl -u vpn-watchdog.service -f
 ```
----
-
-### 🛠️ Manual Commands (SSH)
-If you need to manage the service or troubleshoot via terminal, use these commands:
-
-## Service Management
-Check the status of the background watchdog:
-```bash
-systemctl status vpn-watchdog.service
-```
-Restart the watchdog after manual code changes:
-```bash
-systemctl restart vpn-watchdog.service
-```
