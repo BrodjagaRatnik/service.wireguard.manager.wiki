@@ -60,3 +60,5 @@ rm /storage/.config/wireguard/template.config
 # 4. Refresh system services
 systemctl daemon-reload
 ```
+---
+<img src="https://github.com/BrodjagaRatnik/service.wireguard.manager/blob/main/resources/media/screenshot00001.jpg" alt="screenshot00001.jpg" width="800">
