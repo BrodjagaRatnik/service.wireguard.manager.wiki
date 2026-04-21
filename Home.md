@@ -12,4 +12,5 @@ Welcome to the **WireGuard Manager** wiki. This addon is a lightweight service f
 * [[Installation & Setup]]
 * [[Shortcuts & Logs]]
 * [[Troubleshooting & Manual Cleanup]]
-
+---
+<img src="https://github.com/BrodjagaRatnik/service.wireguard.manager/blob/main/resources/media/screenshot00000.png" alt="screenshot00000.png" width="800">
