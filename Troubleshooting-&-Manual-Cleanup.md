@@ -48,7 +48,7 @@ systemctl stop vpn-watchdog.service
 systemctl disable vpn-watchdog.service
 rm /storage/.config/system.d/vpn-watchdog.service
 
-# 2. Remove ConnMan network priority config (New)
+# 2. Remove ConnMan network priority config
 rm /storage/.config/connman_main.conf
 systemctl restart connman
 
