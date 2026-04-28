@@ -7,22 +7,16 @@
 | **Import Token from File** | Select a `.txt` file on your device to import your token without typing. |
 | **Disconnect VPN on kodi restart** | **[Toggle]** When turned ON, the addon automatically cleans up any old VPN connections when you turn on your device. This ensures you always start with a "fresh" internet connection. |
 
-# 🔄 Restart & Reboot Logic
+# 🔄 Disconnect on Kodi Start
 
-The **"Disconnect VPN on kodi restart"** setting ensures your device starts with a clean network state.
-
-> **Important:** Only those VPN's that are not mapped will be affected, otherwise the VPN will disconnect on restart kodi. This setting triggers whenever the Kodi service restarts, ensuring no unmanaged connections remain active from a previous session.
+The **"Disconnect VPN on restart kodi."** setting determines if your VPN connection survives a Kodi restart.
 
 ### 📍 How it works
-*   **Total Wipe**: When this toggle is **ON**, the manager kills **ANY** active VPN tunnel it finds when Kodi starts. 
-*   **Manual Sessions**: This includes VPNs connected via the **Manual Menu**. Because Kodi wipes its memory (Properties) and the system clears the `/tmp/` folder during a restart, the "Manual" status is lost.
-*   **The Result**: The manager treats all existing connections as "Old" or "Unmanaged" and pulls the plug immediately for a fresh start.
+*   **When ON (Enabled: True)**: Kodi will perform a **Total Wipe**. It kills ANY active VPN it finds during startup—including manual connections—to ensure you start with a fresh, direct internet connection.
+*   **When OFF (Enabled: False)**: Kodi will leave existing connections alone. If you were connected to a VPN manually before restarting, it will stay active and remain "unmanaged" until you change it.
 
-### 💡 User Impact
-*   **Mapped Addons**: Your automation rules are unaffected. If you open a mapped addon after startup, the VPN will connect as normal.
-*   **Manual Users**: If you want your manual connection to stay active even after restarting Kodi, you must keep this toggle **OFF**.
-
-*Note: This behavior is designed to prevent "zombie" connections from blocking your local network or interfering with your automated mapping rules.*
+### 💡 Summary
+> "When enabled, this setting forces a disconnect of **all** active VPN sessions (Manual or Mapped) whenever the Kodi service starts or restarts. Use this to ensure no leftover connections remain active from a previous session."
 
 ## 🗺 2. VPN Mapping (The "Priority System")
 This is the smartest part of the addon. It allows you to link specific countries to specific apps (like Netflix or YouTube).
