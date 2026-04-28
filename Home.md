@@ -10,6 +10,7 @@ Welcome to the **WireGuard Manager** wiki. This addon is a lightweight service f
 ### Quick Links
 * [[How to get your NordVPN Token]]
 * [[Installation & Setup]]
+* [[Settings-Explained]]
 * [[Shortcuts & Logs]]
 * [[Troubleshooting & Manual Cleanup]]
 ---
