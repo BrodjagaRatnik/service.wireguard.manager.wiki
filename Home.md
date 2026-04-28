@@ -8,10 +8,10 @@ Welcome to the **WireGuard Manager** wiki. This addon is a lightweight service f
 * **Simplicity**: Managed directly within Kodi with native remote shortcuts.
 
 ### Quick Links
-* [[How to get your NordVPN Token]]
-* [[Installation & Setup]]
-* [[Settings-Explained]]
-* [[Shortcuts & Logs]]
-* [[Troubleshooting & Manual Cleanup]]
+* 🔑 [[How to get your NordVPN Token]]
+* 🔧 [[Installation & Setup]]
+* ⚙️ [[Settings-Explained]]
+* 📑 [[Shortcuts & Logs]]
+* 🧹 [[Troubleshooting & Manual Cleanup]]
 ---
 <img src="https://github.com/BrodjagaRatnik/service.wireguard.manager/blob/main/resources/media/screenshot00000.png" alt="screenshot00000.png" width="800">
