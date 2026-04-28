@@ -31,6 +31,7 @@ This is the smartest part of the addon. It allows you to link specific countries
 *   **Manual Mode:** If you connect to a VPN yourself from the main menu, the addon stays connected. It will **NOT** turn off when you go back to the Home screen.
 *   **Automatic Mode:** If the VPN turns on because you opened a "Mapped" app, it is smart. It will **automatically turn off** 5 seconds after you go back to the Home screen to save resources.
 
+> "Note do not Set Up Mapping for the Uk the BBC will block the vpn just connect manualy to the Uk vpn and than go to the Add-on:IPlayer WWW."
 
 ## ⚙️ 3. VPN Management
 
