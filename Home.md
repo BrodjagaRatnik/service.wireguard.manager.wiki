@@ -1,8 +1,8 @@
-# WireGuard Manager Service for VPN (LibreELEC)
+# WireGuard VPN Manager (LibreELEC)
 
-Welcome to the **WireGuard Manager** wiki. This addon is a lightweight service for **LibreELEC 12+ (Kodi 21 Omega)** that manages VPN connections natively via `connmanctl`.
+Welcome to the **WireGuard VPN Manager** wiki. This addon is a lightweight service for **LibreELEC 12+ (Kodi 21 Omega)** that manages VPN connections natively via `connmanctl`.
 
-### Why use WireGuard Manager?
+### Why use WireGuard VPN Manager?
 * **Native Performance**: Faster and more stable than traditional OpenVPN addons.
 * **OS-Level Integration**: Uses systemd for background monitoring.
 * **Simplicity**: Managed directly within Kodi with native remote shortcuts.
