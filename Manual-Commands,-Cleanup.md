@@ -1,4 +1,4 @@
-# 🛠️ Manual Commands (SSH)
+# 💻 Manual Commands (SSH)
 If you need to manage the service or troubleshoot via terminal, use these commands:
 
 ### Service Management
