@@ -3,6 +3,7 @@
 ## 🛠 1. General Settings
 
 
+
 | Setting | Type / Provider | Description |
 | :--- | :--- | :--- |
 | **First Run Handled** | `Internal Flag` | Tracks if the initial post-installation setup wizard has executed. |
@@ -38,7 +39,7 @@ Each slot displays two locked string values: the **Assigned VPN Name** and the *
 *   **Automated Triggers**: Connections fired because a mapped addon was started are transient. They will execute a **Silent Transition** and automatically teardown **5 seconds** after returning to Home.
 
 ⚠️ **CRITICAL INSTRUCTION FOR UK STREAMING:** 
-> "Do NOT configure automated app maps for the United Kingdom slot. Doing so will cause the BBC to detect and block the active handshake chain. Instead, launch your connection manually from the root menu before opening IPlayer WWW."
+> "If you configure automated app maps for the United Kingdom slot, wait until the VPN is fully connected (wait a second). Doing so will ensure the BBC does not detect and block the active handshake chain."
 
 ---
 
@@ -55,6 +56,7 @@ Each slot displays two locked string values: the **Assigned VPN Name** and the *
 ---
 
 ## 🧹 4. Maintenance
+
 
 
 | Action | Execution Script | Description |
