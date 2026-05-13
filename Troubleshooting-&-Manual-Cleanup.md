@@ -54,8 +54,7 @@ systemctl restart connman
 
 # 3. Remove keymaps and WireGuard configs
 rm /storage/.kodi/userdata/keymaps/wireguard_manager_key.xml
-rm /storage/.config/wireguard/nord_*.config
-rm /storage/.config/wireguard/template.config
+rm -f /storage/.config/wireguard/*_*.config /storage/.config/wireguard/template.config
 
 # 4. Refresh system services
 systemctl daemon-reload
