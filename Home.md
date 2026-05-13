@@ -11,6 +11,7 @@ Welcome to the **WireGuard VPN Manager** wiki. This addon is a lightweight servi
 * 🔑 [[How to get your NordVPN Token]]
 * 🔧 [[Installation & Setup]]
 * 📟 [[Live-Terminal-Diagnostics]]
+* 🛠️ [[Manual Commands, Cleanup]]
 * ⚙️ [[Settings-Explained]]
 * 📑 [[Shortcuts & Logs]]
 * 🧹 [[Troubleshooting Guide]]
