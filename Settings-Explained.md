@@ -1,53 +1,72 @@
+# Wiki: Settings Explained
+
 ## 🛠 1. General Settings
-| Setting | Description |
-| :--- | :--- |
-| **Access Token** | Your private NordVPN security token used to create connections. |
-| **Import Token from File** | Select a `.txt` file on your device to import your token without typing. |
-| **Disconnect VPN on kodi restart** | **[Toggle]** When turned ON, the add-on automatically cleans up any old VPN connections when you turn on your device. This ensures you always start with a "fresh" internet connection. |
 
-# 🔄 Disconnect on Kodi Start
-The **"Disconnect VPN on restart kodi."** setting determines if your VPN connection survives a Kodi restart.
 
-### 📍 How it works
-*   **When ON (Enabled: True)**: Kodi will perform a **Total Wipe**. It kills ANY active VPN it finds during startup—including manual connections—to ensure you start with a fresh, direct internet connection.
-*   **When OFF (Enabled: False)**: Kodi will leave existing connections alone. If you were connected to a VPN manually before restarting, it will stay active and remain "unmanaged" until you change it.
+| Setting | Type / Provider | Description |
+| :--- | :--- | :--- |
+| **First Run Handled** | `Internal Flag` | Tracks if the initial post-installation setup wizard has executed. |
+| **Short Warning** | `Action Button` | Displays initial setup disclaimers, usage terms, and independent project limitations. |
+| **Disconnect VPN on kodi restart** | `Toggle Switch` | **[ON]**: Wipes ALL active (manual or mapped) sessions at startup for a clean network path. **[OFF]**: Leaves active connections intact unmanaged. |
+| **Choice VPN Provider** | `Selection List` | Core engine toggle: **None** (`-1`), **NordVPN** (`0`), **Private Internet Access (PIA)** (`1`), or **Custom** (`99`). |
 
-### 💡 Summary
-> "When enabled, this setting forces a disconnect of **all** active VPN sessions (Manual or Mapped) whenever the Kodi service starts or restarts. Use this to ensure no leftover connections remain active from a previous session."
+### 🔑 Provider Credentials & Ingestion Actions
+*   **NordVPN Mode (`0`)**: Displays the **Nord Token** text field alongside **Import Token from File** (`import_token` action). Imports `.txt` or `.key` data formats.
+*   **Private Internet Access (PIA) Mode (`1`)**: Displays text fields for **PIA Username** and **PIA Password** fields alongside **Import Credentials** (`import_creds` action). Splits user and pass data across separate rows.
+*   **Custom Mode (`99`)**: Activates a local file manager script to import standalone `.config` connection profiles directly.
 
-## 🗺 2. VPN Mapping (The "Priority System")
-This is the smartest part of the add-on. It allows you to link specific countries to specific apps (like Netflix or YouTube).
+---
+
+## 🗺 2. VPN Mapping (The Priority System)
+
+This automated tracking engine dynamically pairs active WireGuard endpoints directly to specific Kodi video player add-ons.
 
 ### **How to Set Up Mapping:**
-1. Click **▐ Step 1 ▐ Assign VPN Profiles**.
-2. Pick a **VPN Country** and the **Add-on** you want to link it to.
-3. The add-on will automatically fill the **Slots (1 through 8)** for you. 
-   * *Note: You cannot type in the slots manually; the "Step 1" button does all the work.*
+1. Navigate to the **VPN Mapping** tab and click **▐ Step 1 ▐ Assign VPN Profiles**.
+2. This runs the `list_assets.py` companion wizard to bind your target app to a specific server entry.
+3. The interface dynamically populates **Slots 1 through 8** internally. Manual text entry inside slots is completely blocked.
 
-### **How it behaves:**
-*   **Manual Mode:** If you connect to a VPN yourself from the main menu, the add-on stays connected. It will **NOT** turn off when you go back to the Home screen.
-*   **Automatic Mode:** If the VPN turns on because you opened a "Mapped" app, it is smart. It will **automatically turn off** 5 seconds after you go back to the Home screen to save resources.
+### **The Automation Slots (1 through 8):**
+Your settings layout provides 8 independent profile assignment groups:
+*   **Slot 1 to 5 (`vpn_1_name` to `vpn_5_name`)**
+*   **Slot 6 to 8 (`vpn_6_name` to `vpn_8_name`)**
 
-> "Note: Do not **_Set Up Mapping_** for the United Kingdom the BBC will block the vpn just connect manualy to the United Kingdom vpn and than go to the Add-on:IPlayer WWW."
+Each slot displays two locked string values: the **Assigned VPN Name** and the **Trigger Addon ID**. They use a hidden dependency flag (`visible="false"`) to lock the settings window, preventing accidental manual typing.
+
+### **Behavior Profiles:**
+*   **Manual Override**: Connections fired directly by the user from the main menu remain active indefinitely. Returning to Home will **NOT** drop the link.
+*   **Automated Triggers**: Connections fired because a mapped addon was started are transient. They will execute a **Silent Transition** and automatically teardown **5 seconds** after returning to Home.
+
+⚠️ **CRITICAL INSTRUCTION FOR UK STREAMING:** 
+> "Do NOT configure automated app maps for the United Kingdom slot. Doing so will cause the BBC to detect and block the active handshake chain. Instead, launch your connection manually from the root menu before opening IPlayer WWW."
+
+---
 
 ## ⚙️ 3. VPN Management
-| Action | Description |
-| :--- | :--- |
-| **Country IDs** | Enter numeric codes (like `21` for Belgium or `81` for Germany) to choose your locations. |
-| **View Country Codes** | Click these buttons to find the right numbers for your favourite countries. |
-| **Update/Regenerate** | This creates the actual connection files based on your token and chosen countries. |
-| **Clear All Configs** | Deletes all VPN connection files from your device. |
 
+### 🌐 Location Pickers
+*   **NordVPN Selector**: Opens the API multi-select dialog and maps numeric country codes (e.g., `21` for Belgium, `81` for Germany) to the saved array string. Custom menu toggles quickly display regional helper tables: **View Europe Codes**, **View Americas Codes**, and **View MEA Codes**.
+*   **PIA Selector**: Bypasses numeric tables to dynamically save lowercase alphanumeric location strings (e.g., `uk`, `uk_manchester`, `uk_southampton`, `uk_2`) generated directly from the live master API server.
+
+### 🛠 System Operations
+*   **Update/Regenerate Configs**: Fires the `regen` function inside `main.py` to authenticate dynamic keys and write profile blocks into `/storage/.config/wireguard/`.
+*   **Clear All Configs**: Instantly deletes all generated provider files from the device filesystem storage layer.
+
+---
 
 ## 🧹 4. Maintenance
-| Action | Description |
-| :--- | :--- |
-| **Check Service Status** | A quick test to see if the add-on's "brain" is running correctly. |
-| **Restart Service** | Use this if the automatic switching stops working. |
-| **Factory Reset** | **[Warning]** This wipes everything and returns the add-on to its original "just installed" state. |
+
+
+| Action | Execution Script | Description |
+| :--- | :--- | :--- |
+| **Check Service Status** | `main.py, status` | Queries the system to verify if the background monitor loop and timings are active. |
+| **Restart Service** | `main.py, restart` | Restarts the background listener engine if automated link switching locks up. |
+| **Force Reinstall** | `main.py, reinstall` | Overwrites and fixes broken local configurations, `systemd` services, and remote control button maps. |
+| **Factory Reset** | `setup_helper.py, cleanup` | **[Warning]** Erases all tokens, settings schemas, and cached provider files to return the addon to its fresh installation defaults. |
+
+---
 
 ## ⚖️ 5. Legal
-| Action | Description |
-| :--- | :--- |
-| **Terms Of Service** | View the official TOS. Remember: this is an independent project and is not an official NordVPN product. |
-| **Legal Notice** | View the official disclaimer. Remember: this is an independent project and is not an official NordVPN product. |
+
+*   **Terms Of Service**: Displays the legal usage constraints via `show_terms_of_service.py`. This is an independent open-source project and maintains no official association with NordVPN or Private Internet Access.
+*   **Legal Notice**: Full liability disclaimer regarding secure tunnel management and data transit security states via `show_disclaimer.py`.
