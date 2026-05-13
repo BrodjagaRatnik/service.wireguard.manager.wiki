@@ -17,7 +17,9 @@ systemctl restart vpn-watchdog.service
 ```bash
 journalctl -u vpn-watchdog.service -f
 ```
----
+
+## 🛠 Advanced Tuning
+All performance timings are centralized in `resources/lib/vpn_config.py`. Users on high-performance hardware like the **Raspberry Pi 5** can adjust variables like `PROP_SYNC_DELAY` and `OS_RELEASE_DELAY` to achieve near-instantaneous connection swaps.
 
 # 🧹 Manual Cleanup & Uninstallation
 
