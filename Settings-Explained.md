@@ -9,6 +9,7 @@
 | **First Run Handled** | `Internal Flag` | Tracks if the initial post-installation setup wizard has executed. |
 | **Short Warning** | `Action Button` | Displays initial setup disclaimers, usage terms, and independent project limitations. |
 | **Disconnect VPN on kodi restart** | `Toggle Switch` | **[ON]**: Wipes ALL active (manual or mapped) sessions at startup for a clean network path. **[OFF]**: Leaves active connections intact unmanaged. |
+| **Home Timeout Delay (Seconds)** | `Slider` | Automatically disconnects the active "VPN Mapping" tunnel when the system remains idle on the home screen for a customizable duration, preventing unnecessary background bandwidth consumption. |
 | **Choice VPN Provider** | `Selection List` | Core engine toggle: **None** (`-1`), **NordVPN** (`0`), **Private Internet Access (PIA)** (`1`), or **Custom** (`99`). |
 
 ### 🔑 Provider Credentials & Ingestion Actions
