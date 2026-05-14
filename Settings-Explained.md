@@ -13,8 +13,8 @@
 | **Choice VPN Provider** | `Selection List` | Core engine toggle: **None** (`-1`), **NordVPN** (`0`), **Private Internet Access (PIA)** (`1`), or **Custom** (`99`). |
 
 ### 🔑 Provider Credentials & Ingestion Actions
-*   **NordVPN Mode (`0`)**: Displays the **Nord Token** text field alongside **Import Token from File** (`import_token` action). Imports `.txt` or `.key` data formats. File must have 1 line with **TOKEN**.
-*   **Private Internet Access (PIA) Mode (`1`)**: Displays text fields for **PIA Username** and **PIA Password** fields alongside **Import Credentials** (`import_creds` action). Splits user and pass data across separate rows. File must have 2 lines:
+*   **NordVPN Mode (`0`)**: Displays the **Nord Token** text field alongside **Import Token from File** (`import_token` action). Imports `.txt` or `.key` data formats file must have 1 line with **TOKEN**.
+*   **Private Internet Access (PIA) Mode (`1`)**: Displays text fields for **PIA Username** and **PIA Password** fields alongside **Import Credentials** (`import_creds` action). Splits user and pass data across separate rows. Imports .txt data formats file must have 2 lines:
 1. Username
 1. Password
 *   **Custom Mode (`99`)**: Activates a local file manager script to import standalone `.config` connection profiles directly.
