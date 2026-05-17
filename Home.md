@@ -15,5 +15,6 @@ Welcome to the **WireGuard VPN Manager** wiki. This addon is a lightweight servi
 * ⚙️ [[Settings-Explained]]
 * 📑 [[Shortcuts & Logs]]
 * 🧹 [[Troubleshooting Guide]]
+* 📡 [[WireGuard Provider Architecture & Video Mapping Constraints]]
 ---
 <img src="https://github.com/BrodjagaRatnik/service.wireguard.manager/blob/main/resources/media/screenshot00000.png" alt="screenshot00000.png" width="800">
