@@ -54,3 +54,15 @@ Attempting to dynamically route media addon links to PIA nodes created a critica
 ## 🛠️ Operational Solution
 
 To protect the core codebase and prevent infinite loop crashes, **the automated video mapping framework has been isolated strictly to NordVPN and Custom profiles.** PIA remains highly stable for user manual routing cycles, while your handcrafted profiles run map rules at full line speeds with zero background interference.
+
+---
+
+## 🧭 Why Round-Robin Failed for PIA Dynamic Countries
+
+Attempting to cycle through multiple server IPs within a single region broke the protocol boundaries enforced by the server arrays:
+
+*   **▀■▄ Crypto Key Disconnect:** WireGuard binds your generated encryption keys to **one specific IP** [INDEX]. Shifting data paths to a second IP without running a brand-new authentication handshake means that new server instantly blackholes your traffic.
+*   **▀■▄ Session Guard Lock:** Load balancers temporarily link your active API token to a single cluster node. Rapidly hopping to alternative nodes inside the same region looks like a session hijacking attempt, causing the cluster to reject the tunnel.
+*   **▀■▄ Firewall Throttle Trap:** Fast-cycling through a pool of IPs triggers the provider's central anti-DoS security systems. This instantly activates the aggressive 60-second cluster-wide firewall lockout rule (`PIA Throttling: Handshake blocked`).
+
+**CONCLUSION:** Reverting the addon back to a **clean, static, single-target architecture** completely bypasses these security walls across all providers!
