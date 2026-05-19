@@ -23,7 +23,7 @@ We look for clean, predictable, and standard implementations. A provider will be
 We will not spend days reverse-engineering closed, broken, or undocumented backend platforms. A provider is automatically disqualified if it uses:
 
 * **Deeply Nested Regional Protocols:** Massive, nested dictionary trees that force the add-on to spend valuable CPU cycles filtering across overlapping open-source protocols.
-* **Dynamic Node Registration Handshakes:** The infrastructure requires the add-on to execute dynamic API requests over local server ports (e.g., hitting individual endpoint nodes on port 1337 to complete token handshakes).
+* **Dynamic Node Registration Handshakes:** The infrastructure requires the addon to execute dynamic API requests over local server ports (e.g., hitting individual endpoint nodes on port 1337 to complete token handshakes). _Port 1337? "Leet?" my ass—I am the leet! hacker doing all the heavy lifting to fix their broken certificate rules here._
 * **Proprietary Network Blocks:** The servers actively block standard data packet structures, or require internal fallback maps just to keep name resolution working.
 * **Closed/Hidden Source Code:** If your provider requires a proprietary, closed-source client app to connect or fetch profiles, it cannot be integrated into this native Kodi service.
 
