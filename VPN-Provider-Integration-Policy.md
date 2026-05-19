@@ -1,4 +1,4 @@
-### VPN Provider Integration Policy
+###📘 VPN Provider Integration Policy
 
 This page outlines the strict technical standards required for adding new VPN provider integrations into the WireGuard Manager addon. 
 
@@ -8,7 +8,7 @@ If a provider relies on messy, multi-layered, or dynamic handshake mechanisms, i
 
 ---
 
-### What We Accept (The "Good Stuff")
+### 🟢 What We Accept (The "Good Stuff")
 
 We look for clean, predictable, and standard implementations. A provider will be considered if it features:
 
@@ -18,7 +18,7 @@ We look for clean, predictable, and standard implementations. A provider will be
 
 ---
 
-### What We Reject (The "Grief Standards")
+### 🔴 What We Reject (The "Grief Standards")
 
 We will not spend days reverse-engineering closed, broken, or undocumented backend platforms. A provider is automatically disqualified if it uses:
 
@@ -29,7 +29,7 @@ We will not spend days reverse-engineering closed, broken, or undocumented backe
 
 ---
 
-### How to Request a New Provider
+### 📥 How to Request a New Provider
 
 If your desired provider meets all the green-lit requirements above:
 
