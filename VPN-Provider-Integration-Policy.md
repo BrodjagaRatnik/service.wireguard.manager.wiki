@@ -1,4 +1,4 @@
-###📘 VPN Provider Integration Policy
+### 📘 VPN Provider Integration Policy
 
 This page outlines the strict technical standards required for adding new VPN provider integrations into the WireGuard Manager addon. 
 
