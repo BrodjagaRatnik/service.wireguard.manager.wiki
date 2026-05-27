@@ -1,4 +1,4 @@
-## 🚀
+## 🚀 Features
 *   **Multi-Provider Architecture**: Native, integrated routing support across NordVPN, Private Internet Access (PIA), and Custom manual profile frameworks.
 *   **Dynamic PIA WireGuard Handshake**: Features an authenticated API endpoint handshake layer that automatically registers keys and parses split PGP signature tokens live.
 *   **Native WireGuard Integration**: Interfaces directly with LibreELEC's network stack for maximum speed and minimal routing overhead.
@@ -7,7 +7,7 @@
 *   **Space-Safe Service Matching**: Space-to-underscore string normalization ensures 100% accurate tracking searches against complex ConnMan network names.
 *   **Automated Credential Ingest**: Separate, validated import loops read plaintext `.txt` or `.key` data files, execute instant Base64 encryption processing, and run auto-updates.
 *   **Asynchronous State Shield**: Centralized tracking flags inside `/tmp` prevent racing conditions and separate automated video plugin mapping sessions from manual menu overrides.
-*   **Smart Auto-Mappings**: Dynamically switches VPN locations based on the specific Kodi addon or folder currently being browsed.
+*   **Smart Auto-Mappings**: Dynamically switches VPN locations based on the specific Kodi add-on or folder currently being browsed.
 *   **1Hz Physical Watchdog**: A standalone `systemd` service monitors hardware carrier status every second for near-instant detection of cable pulls or link loss.
 *   **Auto-Healing Failover**: Detects physical interface changes (Ethernet ⇆ Wi-Fi) and automatically resets retry budgets to ensure seamless recovery.
 *   **Stabilized Watchdog Settle**: Fine-tuned delay metrics stop infinite connection loops during profile switches by allowing the interface routing table to normalize.
