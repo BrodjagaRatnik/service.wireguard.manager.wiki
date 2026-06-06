@@ -29,6 +29,20 @@ We will not spend days reverse-engineering closed, broken, or undocumented backe
 
 ---
 
+### 🔒 Requirements for Adding New VPN Providers
+
+To add and maintain support for a specific VPN provider (such as NordVPN, PIA, or any custom provider) within this LibreELEC WireGuard add-on, the following conditions must be met:
+
+* **Active Account Required**: The developer must have active access to the VPN provider's service to write, test, and debug the integration code.
+* **No Self-Funding**: The developer will not use personal funds to purchase subscriptions for the sole purpose of adding a provider to the add-on.
+* **Support Options**: To request a new provider integration, users or the provider itself must choose one of these two options:
+    * **Provide Access**: Supply a valid, working test account for the developer to use during development and future maintenance.
+    * **Fund a Subscription**: Pay for at least one month (or the duration of development) of the provider's service for the developer.
+
+*Integrations will not be considered or updated until account access or funding is verified.*
+
+---
+
 ### 📥 How to Request a New Provider
 
 If your desired provider meets all the green-lit requirements above:
