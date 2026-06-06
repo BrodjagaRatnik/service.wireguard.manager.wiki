@@ -31,7 +31,7 @@ We will not spend days reverse-engineering closed, broken, or undocumented backe
 
 ### 🔒 Requirements for Adding New VPN Providers
 
-To add and maintain support for a specific VPN provider (such as NordVPN, PIA, or any custom provider) within this LibreELEC WireGuard add-on, the following conditions must be met:
+To add and maintain support for a specific VPN provider (such as NordVPN, PIA, or any other VPN provider) within this LibreELEC WireGuard add-on, the following conditions must be met:
 
 * **Active Account Required**: The developer must have active access to the VPN provider's service to write, test, and debug the integration code.
 * **No Self-Funding**: The developer will not use personal funds to purchase subscriptions for the sole purpose of adding a provider to the add-on.
