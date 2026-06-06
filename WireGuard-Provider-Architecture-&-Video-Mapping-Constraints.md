@@ -10,7 +10,7 @@ When generating or syncing Custom and NordVPN configuration files, the architect
 
 *   **Fixed Invariants:** The `Host = IP` endpoint is static and remains fixed. Public/private key pairs are generated once and remain completely permanent within the file metadata.
 *   **ConnMan Behavior:** The Linux system network manager treats these profiles exactly like standard, rock-solid physical hardware interfaces (such as an Ethernet port link layer). 
-*   **Video Mapping Impact:** When the background manager requests an automated location map swap to a Nord/Custom target, ConnMan pins and provisions the virtual interface (`wg0`) instantly. There is zero processing overhead or remote API validation delays, resulting in flawless automated routing.
+*   **Video Mapping Impact:** When the background manager requests an automated location map swap to a Nord/PIA/Custom target, ConnMan pins and provisions the virtual interface (`wg0`) instantly. There is zero processing overhead or remote API validation delays, resulting in flawless automated routing.
 
 ---
 
