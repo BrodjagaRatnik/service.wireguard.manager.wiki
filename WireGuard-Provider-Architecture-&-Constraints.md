@@ -1,4 +1,4 @@
-# WireGuard Provider Architecture & Video Mapping Constraints
+# WireGuard Provider Architecture & Constraints
 
 This page documents the technical and architectural differences between **NordVPN / Custom configurations** and **Private Internet Access (PIA)** regarding ConnMan data layers, network routing, and automated add-on video mapping constraints.
 
