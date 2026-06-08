@@ -66,7 +66,7 @@ Each slot displays two locked string values: the **Assigned VPN Name** and the *
 | **Restart Service** | `main.py, restart` | Restarts the background listener engine if automated link switching locks up. |
 | **Force Reinstall** | `main.py, reinstall` | Overwrites and fixes broken local configurations, `systemd` services, and remote control button maps. |
 | **Clear VPN Profiles** | `main.py, clear` | Disconnects the network interface and purges all processed `.config` profile files from the backend OS storage path. Does not wipe GUI selections. |
-| **Factory Reset** | `setup_helper.py, cleanup` | **[Warning]** Erases all internal database tokens, settings schemas, and operational lock files. **NOTE for Simpletons:** You MUST uninstall the add-on immediately after running this to force Kodi to release its locked memory RAM cache, or your settings will reappear on reboot! Read the prompt on your screen! |
+| **Factory Reset** | `setup_helper.py, cleanup` | **[Warning]** Erases all internal database tokens, settings schemas, and operational lock files. **NOTE:** _You MUST uninstall the add-on immediately after running this to force Kodi to release its locked memory RAM cache, or your settings will reappear on reboot! Read the prompt on your screen!_ |
 
 ---
 
