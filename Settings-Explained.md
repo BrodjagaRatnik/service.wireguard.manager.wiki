@@ -1,8 +1,4 @@
-# Wiki: Settings Explained
-
 ## 🛠 1. General Settings
-
-
 
 | Setting | Type / Provider | Description |
 | :--- | :--- | :--- |
