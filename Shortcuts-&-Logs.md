@@ -1,5 +1,3 @@
-# Shortcuts & Logs
-
 ### Keyboard Shortcuts
 * **F11**: Opens the VPN Manager menu.
 
