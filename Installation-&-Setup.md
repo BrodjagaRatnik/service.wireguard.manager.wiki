@@ -1,6 +1,3 @@
-# Installation & Setup
-
-
 ### Step 1: Install the Repository
 1. Download the **Doemela Repo ZIP** file to your device (or use a USB stick).
 2. Open Kodi and navigate to **Add-ons**.
