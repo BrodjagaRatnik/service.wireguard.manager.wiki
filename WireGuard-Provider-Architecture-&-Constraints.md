@@ -56,8 +56,59 @@ The addon successfully compiles profiles, resolves handshakes, and locks local c
 | **PIA US Silicon Valley** | `us_silicon_valley` | Returns complete destination deadlocks and socket resolution failures (`HostNotFoundException`). Server nodes are persistently offline or drop authentication routing tables. |
 | **PIA Belgium** | `belgium` | Complete dead zone. Fails to pass payload data entirely or persistently rejects active handshake sync configurations. Avoid using for baseline validation. |
 
-#### 🛠️ Validation Rule for Testers
-If you are testing new builds, **NEVER** use the locations above to verify code changes or connection performance. To check if the manager core and its live **Path MTU Discovery** are working, always validate using verified active server links, such as:
-* **PIA US East Streaming Optimize** (`us_east_streaming_optimized`)
-* **PIA US West Streaming Optimize** (`us_west_streaming_optimized`)
-* **PIA US New York** (`us_new_york`)
+---
+
+# The 1337 Chronicles: How PIA’s NextGen Infrastructure Makes You Feel Like a Hacker (By Breaking Your Network)
+
+Welcome to the official documentation for the **WireGuard AllowedIPs & DNS Bypass Matrix**. This wiki entry is dedicated to the absolute *elite* network engineering occurring on Private Internet Access (PIA) server clusters—most notably on their high-traffic nodes like **US Las Vegas, Silicon Valley, and Belgium**.
+
+If you've ever wanted your cutting-edge LibreELEC device to experience the nostalgic thrill of a complete dial-up era connection blackout, you are in luck. 
+
+---
+
+## The "Leet" Port 1337 Paradox
+
+PIA configures its NextGen WireGuard transport layer exclusively on port **1337** (`hax0r` status implicitly achieved). Sadly, the "elite" status ends precisely at the port definition. 
+
+Behind the scenes, the network architecture regularly practices an aggressive form of digital meditation: **The Asymmetric Black Hole**. 
+
+### How It "Works"
+1. Your client performs a flawless cryptographic handshake with a server like Belgium (`158.173.67.186`).
+2. ConnMan sees the successful handshake, cheers, activates `wg0`, and tears down your standard internet routing paths.
+3. The remote backend firewall node decides that actually routing your public payload packets is against its personal philosophy. 
+4. The connection remains proudly **"Connected"** while your effective data throughput drops to exactly **0 bytes per second**. *Pure efficiency.*
+
+---
+
+## The Intergalactic Internal DNS Trap
+
+By default, the 1337 protocol dictates that your device must strictly rely on PIA's internal virtual DNS nodes:
+* `10.0.0.243`
+* `10.0.0.241`
+
+This is a beautiful trap. These internal `10.x.x.x` addresses are only reachable if the WireGuard tunnel is functioning flawlessly. The moment a regional server cluster undergoes a minor existential crisis, the internal DNS servers vanish into thin air. 
+
+Because your Linux system can no longer translate simple text domains into IP addresses, **your entire network infrastructure suffers a fatal blackout**. Kodi freezes, your streams explode, and local network daemons start throwing catastrophic socket errors.
+
+---
+
+## The WireGuard Manager Intervention
+
+To prevent your system from falling into a permanent routing coma caused by upstream infrastructure choices, **WireGuard Manager** implements an authoritarian override:
+
+```ini
+WireGuard.DNS = 10.0.0.243, 10.0.0.241, 1.1.1.1, 9.9.9.9
+```
+
+### Why This Rescues Your System
+By forcibly injecting public anchors (`1.1.1.1` and `9.9.9.9`) into the ConnMan profile mapping, the manager ensures that your system maintains a lifeline back to reality. 
+
+Even when the elite 1337 server nodes refuse to forward data packets, ConnMan can still resolve hostnames. This keeps your local network stack sane and prevents a total system freeze while you wait for the server-side infrastructure to fix itself.
+
+---
+
+## Summary for Users
+If your connection to a specific location suddenly works perfectly and then drops dead 30 minutes later while using standard `0.0.0.0/0` routing: **Do not touch your device.** Your code is not broken. The manager logic is not broken. 
+
+You are simply experiencing a genuine, unfiltered taste of upstream **NextGen Server Balancing**. Flip your manager settings toggle to your chosen fallback option, sigh loudly, and move on with your day.
+
