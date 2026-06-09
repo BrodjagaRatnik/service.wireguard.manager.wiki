@@ -1,4 +1,4 @@
-# Live Terminal Diagnostics (`wgm-stats.sh`)
+# (`wgm-stats.sh`)
 For power users and developers, the WireGuard Manager includes a high-performance terminal dashboard (`wgm-stats.sh`). This script provides zero-overhead, real-time tracking of network throughput, active ISP geolocation routing, and synchronized log auditing directly inside an SSH terminal session.
 
 ---
