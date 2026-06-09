@@ -58,7 +58,7 @@ The addon successfully compiles profiles, resolves handshakes, and locks local c
 
 ---
 
-# The 1337 Chronicles: How PIA’s NextGen Infrastructure Makes You Feel Like a Hacker (By Breaking Your Network)
+# The 1337 Chronicles: How PIA’s NextGen Infrastructure Makes You Feel Like a Hax0r (By Breaking Your Network)
 
 Welcome to the official documentation for the **WireGuard AllowedIPs & DNS Bypass Matrix**. This wiki entry is dedicated to the absolute *elite* network engineering occurring on Private Internet Access (PIA) server clusters—most notably on their high-traffic nodes like **US Las Vegas, Silicon Valley, and Belgium**.
 
