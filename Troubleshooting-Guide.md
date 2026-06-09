@@ -1,4 +1,4 @@
-# ❓
+# ❓ Troubleshooting Guide
 
 ### VPN Disconnects on Stop
 Ensure **Manual Session** mode is active (this is automatically set when connecting via the VPN Menu). Note that Smart Auto-Mappings (Triggers) will override a manual session if a specific addon mapping is matched.
