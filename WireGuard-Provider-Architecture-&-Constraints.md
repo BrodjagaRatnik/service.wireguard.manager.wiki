@@ -41,3 +41,23 @@ Attempting to cycle through multiple server IPs within a single region broke the
 *   **▀■▄ Firewall Throttle Trap:** Fast-cycling through a pool of IPs triggers the provider's central anti-DoS security systems. This instantly activates the aggressive 60-second cluster-wide firewall lockout rule (`PIA Throttling: Handshake blocked`).
 
 **CONCLUSION:** Utilizing a **clean, static, single-target architecture** completely bypasses these security walls across all providers.
+
+---
+
+### ⚠️ Known Broken & Degraded Provider Server Nodes (Private Internet Access)
+
+When debugging routing failures or continuous reconnection loops with this manager under LibreELEC, please note that the following Private Internet Access (PIA) geographic servers are confirmed to be currently dead, misconfigured, or non-functional on their infrastructure side. 
+
+The addon successfully compiles profiles, resolves handshakes, and locks local configurations, but these endpoints will output a complete traffic blackout (`HostNotFoundException`) or fail data transfers entirely due to upstream routing breakdowns.
+
+| Server Node Profile Name | API System ID | Infrastructure Failure Symptoms |
+| :--- | :--- | :--- |
+| **PIA US Las Vegas** | `us_las_vegas` | Handshakes successfully, but drops all inbound/outbound traffic frames. Speedtests freeze permanently at "Testing Ping" due to local endpoint routing blockades. |
+| **PIA US Silicon Valley** | `us_silicon_valley` | Returns complete destination deadlocks and socket resolution failures (`HostNotFoundException`). Server nodes are persistently offline or drop authentication routing tables. |
+| **PIA Belgium** | `belgium` | Complete dead zone. Fails to pass payload data entirely or persistently rejects active handshake sync configurations. Avoid using for baseline validation. |
+
+#### 🛠️ Validation Rule for Testers
+If you are testing new builds, **NEVER** use the locations above to verify code changes or connection performance. To check if the manager core and its live **Path MTU Discovery** are working, always validate using verified active server links, such as:
+* **PIA US East Streaming Optimize** (`us_east_streaming_optimized`)
+* **PIA US West Streaming Optimize** (`us_west_streaming_optimized`)
+* **PIA US New York** (`us_new_york`)
