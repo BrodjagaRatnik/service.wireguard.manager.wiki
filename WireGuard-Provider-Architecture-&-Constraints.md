@@ -109,4 +109,5 @@ Even when the elite 1337 server nodes refuse to forward data packets, ConnMan ca
 If your connection to a specific location suddenly works perfectly and then drops dead 30 minutes later while using standard `0.0.0.0/0` routing: **Do not touch your device.** Your code is not broken. The manager logic is not broken. 
 
 You are simply experiencing a genuine, unfiltered taste of upstream **NextGen Server Balancing**. Flip your manager settings toggle to your chosen fallback option, sigh loudly, and move on with your day.
-
+---
+_Marshal Meow, original 1337 expert in Hax0ring, international sucking, so pretty, dirty rotten, much vacant and there's no point in asking, orthodoxies of Anarchism, videogames, and Anonymous criticism, is offended by the lame hipsters on his block._
