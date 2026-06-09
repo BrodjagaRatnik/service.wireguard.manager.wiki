@@ -1,4 +1,4 @@
-## 🚀
+## 🚀 Features
 *   **Multi-Provider Architecture**: Native, integrated routing support across NordVPN, Private Internet Access (PIA), and Custom manual profile frameworks.
 *   **Dynamic PIA WireGuard Handshake**: Features an authenticated API endpoint handshake layer that automatically registers keys and parses split PGP signature tokens live.
 *   **Native WireGuard Integration**: Interfaces directly with LibreELEC's network stack for maximum speed and minimal routing overhead.
