@@ -18,6 +18,7 @@ Welcome to the **WireGuard VPN Manager** wiki. This addon is a lightweight servi
 * 📑 [[Shortcuts & Logs]]
 * 🧹 [[Troubleshooting Guide]]
 * 📘 [[VPN Provider Integration Policy]]
+* 🔀 [[WireGuard Dual Bucket Routing Optimization]]
 * 📡 [[WireGuard Provider Architecture & Constraints]]
 
 ---
