@@ -1,72 +1,91 @@
-## 🛠 1. General Settings
+# 📖 WireGuard Manager: Settings Guide
 
-| Setting | Type / Provider | Description |
-| :--- | :--- | :--- |
-| **First Run Handled** | `Internal Flag` | Tracks if the initial post-installation setup wizard has executed. |
-| **Short Warning** | `Action Button` | Displays initial setup disclaimers, usage terms, and independent project limitations. |
-| **Disconnect VPN on kodi restart** | `Toggle Switch` | **[ON]**: Wipes ALL active (manual or mapped) sessions at startup for a clean network path. **[OFF]**: Leaves active connections intact unmanaged. |
-| **Home Timeout Delay (Seconds)** | `Slider` | Automatically disconnects the active "VPN Mapping" tunnel when the system remains idle on the home screen for a customizable duration, preventing unnecessary background bandwidth consumption. |
-| **Choice VPN Provider** | `Selection List` | Core engine toggle: **None** (`-1`), **NordVPN** (`0`), **Private Internet Access (PIA)** (`1`), or **Custom** (`99`). |
-
-### 🔑 Provider Credentials & Ingestion Actions
-*   **NordVPN Mode (`0`)**: Displays the **Nord Token** text field alongside **Import Token from File** (`import_token` action). Imports `.txt` or `.key` data formats file must have 1 line with **TOKEN**.
-*   **Private Internet Access (PIA) Mode (`1`)**: Displays text fields for **PIA Username** and **PIA Password** fields alongside **Import Credentials** (`import_creds` action). Splits user and pass data across separate rows. Imports .txt data formats file must have 2 lines:
-1. Username
-1. Password
-*   **Custom Mode (`99`)**: Activates a local file manager script to import standalone `.config` connection profiles directly.
+This guide explains what each setting in the interface does and how it affects your VPN connection.
 
 ---
 
-## 🗺 2. VPN Mapping (The Priority System)
+## 🛠 1. General Settings
 
-This automated tracking engine dynamically pairs active WireGuard endpoints directly to specific Kodi video player add-ons.
+This section handles the basic setup, disclaimers, and your chosen VPN provider.
 
-### **How to Set Up Mapping:**
-1. Navigate to the **VPN Mapping** tab and click **▐ Step 1 ▐ Assign VPN Profiles**.
-2. This runs the `list_assets.py` companion wizard to bind your target app to a specific server entry.
-3. The interface dynamically populates **Slots 1 through 8** internally. Manual text entry inside slots is completely blocked.
+*   **Short Warning:** Opens a window showing the setup disclaimers, usage terms, and project rules.
+*   **Disconnect VPN on Kodi Restart:** 
+    *   **ON:** Clears and closes all active VPN connections when Kodi starts up for a fresh connection path.
+    *   **OFF:** Leaves active connections running untouched.
+*   **Choice VPN Provider:** Choose your VPN engine here: **None**, **NordVPN**, **Private Internet Access (PIA)**, or **Custom**.
 
-### **The Automation Slots (1 through 8):**
-Your settings layout provides 8 independent profile assignment groups:
-*   **Slot 1 to 5 (`vpn_1_name` to `vpn_5_name`)**
-*   **Slot 6 to 8 (`vpn_6_name` to `vpn_8_name`)**
+### 🔑 Provider Details
+Depending on your provider, different options will appear:
 
-Each slot displays two locked string values: the **Assigned VPN Name** and the **Trigger Addon ID**. They use a hidden dependency flag (`visible="false"`) to lock the settings window, preventing accidental manual typing.
+*   **NordVPN Mode:**
+    *   **Import Token from File:** Lets you select a `.txt` or `.key` file from your device containing your Nord Token.
+    *   **Nord Token:** A text field where you can view or paste your active NordVPN token.
+*   **Private Internet Access (PIA) Mode:**
+    *   **Import Credentials:** Lets you choose a `.txt` file containing your login details (Username on line 1, Password on line 2).
+    *   **PIA Username / PIA Password:** Fields to view or enter your PIA account details. Your password stays safely hidden behind asterisks.
+*   **Custom Mode:**
+    *   **Import Custom Config:** Opens a local file browser to let you import your own standalone `.config` connection profiles directly.
 
-### **Behavior Profiles:**
-*   **Manual Override**: Connections fired directly by the user from the main menu remain active indefinitely. Returning to Home will **NOT** drop the link.
-*   **Automated Triggers**: Connections fired because a mapped addon was started are transient. They will execute a **Silent Transition** and automatically teardown **5 seconds** after returning to Home.
+---
 
-⚠️ **CRITICAL INSTRUCTION FOR UK STREAMING:** 
-> "If you configure automated app maps for the United Kingdom slot, wait until the VPN is fully connected (wait a second). Doing so will ensure the BBC does not detect and block the active handshake chain."
+## ⏳ 2. Provider Specific Settings
+
+These settings control how your connection maps stay updated and how long connections last.
+
+*   **Update Interval (Hours):** Sets how often (between 1 and 168 hours) the app should download fresh, updated server lists from NordVPN or PIA.
+*   **Check Tunnel:** When turned on, the app regularly checks if your active VPN link is still working and healthy.
+*   **Home Timeout Delay (Seconds):** Automatically disconnects your active automated VPN mapping link when your system stays idle on the Kodi home screen for a set amount of time (between 3 and 30 seconds). This prevents using up unnecessary internet bandwidth in the background.
 
 ---
 
 ## ⚙️ 3. VPN Management
 
+This section handles selecting locations and managing server files.
+
 ### 🌐 Location Pickers
-*   **NordVPN Selector**: Opens the API multi-select dialog and maps numeric country codes (e.g., `21` for Belgium, `81` for Germany) to the saved array string. Custom menu toggles quickly display regional helper tables: **View Europe Codes**, **View Americas Codes**, and **View MEA Codes**.
-*   **PIA Selector**: Bypasses numeric tables to dynamically save lowercase alphanumeric location strings (e.g., `uk`, `uk_manchester`, `uk_southampton`, `uk_2`) generated directly from the live master API server.
+*   **Choose Countries:** Opens a menu to let you select which country servers you want to use.
+*   **Selected Countries (NordVPN):** Shows your chosen NordVPN country codes. You can use the helper buttons below it (**View Europe Codes**, **View Americas Codes**, and **View MEA Codes**) to open tables with the correct location numbers.
+*   **Selected Countries (PIA):** Shows your chosen lowercase PIA location names (like `uk` or `uk_manchester`).
 
 ### 🛠 System Operations
-*   **Update/Regenerate Configs**: Fires the `regen` function inside `main.py` to authenticate dynamic keys and write profile blocks into `/storage/.config/wireguard/`.
-*   **Clear All Configs**: Instantly deletes all generated provider files from the device filesystem storage layer.
+*   **Update/Regenerate Configs:** Builds and writes fresh profile configuration blocks onto your device storage based on your settings.
+*   **Clear All Configs:** Deletes all generated provider server files from your device storage instantly.
 
 ---
 
-## 🧹 4. Maintenance
+## 🗺 4. VPN Mapping (The Priority System)
 
-| Action | Execution Script | Description |
-| :--- | :--- | :--- |
-| **Check Service Status** | `main.py, status` | Queries the system to verify if the background monitor loop and timings are active. |
-| **Restart Service** | `main.py, restart` | Restarts the background listener engine if automated link switching locks up. |
-| **Force Reinstall** | `main.py, reinstall` | Overwrites and fixes broken local configurations, `systemd` services, and remote control button maps. |
-| **Clear VPN Profiles** | `main.py, clear` | Disconnects the network interface and purges all processed `.config` profile files from the backend OS storage path. Does not wipe GUI selections. |
-| **Factory Reset** | `setup_helper.py, cleanup` | **[Warning]** Erases all internal database tokens, settings schemas, and operational lock files. **NOTE:** _You MUST uninstall the add-on immediately after running this to force Kodi to release its locked memory RAM cache, or your settings will reappear on reboot! Read the prompt on your screen!_ |
+This automated tool pairs specific VPN locations directly to individual Kodi video add-ons.
+
+### How to use Mapping:
+1. Click on **▐ Step 1 ▐ Assign VPN Profiles**.
+2. A wizard will guide you to pair your chosen add-on app to a specific server location.
+3. The app fills **Slots 1 through 8** for you automatically. You cannot type into these slots manually to prevent errors.
+
+### Connection Behavior:
+*   **Manual Override:** If you connect to a VPN manually from the main menu, it stays on forever. Going back to the Home screen will **NOT** disconnect you.
+*   **Automated Triggers:** If a VPN connects because you started a mapped add-on app, it is temporary. It will automatically and silently close **5 seconds** after you return to the Home screen.
+
+⚠️ **Important Tip for UK Streaming:** 
+> When configuring automated app maps for the United Kingdom slot, wait a second until the VPN is fully connected before starting your stream. This prevents apps like the BBC from blocking your handshake.
 
 ---
 
-## ⚖️ 5. Legal
+## 🧹 5. Maintenance
 
-*   **Terms Of Service**: Displays the legal usage constraints via `show_terms_of_service.py`. This is an independent open-source project and maintains no official association with NordVPN or Private Internet Access.
-*   **Legal Notice**: Full liability disclaimer regarding secure tunnel management and data transit security states via `show_disclaimer.py`.
+Advanced tools to help you troubleshoot, fix issues, and restart services.
+
+*   **Check Service Status:** Checks the system to see if the background VPN monitoring loop and timers are active.
+*   **Restart Service:** Restarts the background listener engine if your automatic connection switching ever freezes up.
+*   **Force Reinstall:** Overwrites and repairs broken system settings, background services, and remote control buttons.
+*   **DNS Leak Test:** Runs a quick network test to check that your internet company cannot see what you are doing and that your data is fully secure inside the WireGuard link.
+*   **Clear VPN Profiles:** Closes the active network connection and purges saved profile data from your device storage, without wiping your menu choices.
+*   **Factory Reset:** Complete reset. Erases all tokens, database settings, and logs.
+    *   *Note:* You must uninstall the add-on immediately after clicking this. This forces Kodi to empty its memory cache, otherwise your old settings will return when you reboot! Read the warning on your screen carefully.
+
+---
+
+## ⚖️ 6. Legal
+
+*   **Terms Of Service:** Shows the legal usage rules and terms. This is an open-source project and is not officially connected to NordVPN or PIA.
+*   **Legal Notice:** Displays the full liability disclaimer regarding tunnel security and data safety.
