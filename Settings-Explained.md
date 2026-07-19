@@ -35,10 +35,10 @@ These settings control how your connection maps stay updated and how long connec
 *   **Update Interval (Hours):** Sets how often (between 1 and 168 hours) the app should download fresh, updated server lists from NordVPN or PIA.
 *   **Check Tunnel:** When turned on, the app regularly checks if your active VPN link is still working and healthy.
 *   **Enable VPN Killswitch** 🔒 Advanced Security: Zero-Leak Killswitch a robust, **kernel-level network Killswitch**. If your WireGuard tunnel unexpectedly drops, fails to handshake, or gets disconnected by the provider, all public outbound traffic is instantly blocked at the firewall level to prevent unencrypted data leaks.
-    1. **Zero-Leak Design**: Uses `iptables` hooks injected directly at position 1 of the Linux `OUTPUT` kernel chain. This guarantees packets are evaluated before leaving your Raspberry Pi or x86 device.
-    2. **Smart LAN Bypass**: Automatically reads your active `connmanctl` state at connection runtime to whitelist your exact home network segment (e.g., `192.168.1.0/24`). Your local storage (Samba, NFS), SSH sessions, and Kodi remote apps **will never drop connectivity**.
-    3. **Zero Configuration**: Fully dynamic. You do not need to hardcode IP subnets or server endpoints. The addon extracts the exact target endpoint from the active connection profile on the fly.
-    4. **IPv6 Protected**: Fully compatible with existing IPv6 leak mitigation strategies.
+    * **Zero-Leak Design**: Uses `iptables` hooks injected directly at position 1 of the Linux `OUTPUT` kernel chain. This guarantees packets are evaluated before leaving your Raspberry Pi or x86 device.
+    * **Smart LAN Bypass**: Automatically reads your active `connmanctl` state at connection runtime to whitelist your exact home network segment (e.g., `192.168.1.0/24`). Your local storage (Samba, NFS), SSH sessions, and Kodi remote apps **will never drop connectivity**.
+    * **Zero Configuration**: Fully dynamic. You do not need to hardcode IP subnets or server endpoints. The addon extracts the exact target endpoint from the active connection profile on the fly.
+    * **IPv6 Protected**: Fully compatible with existing IPv6 leak mitigation strategies.
 When you manually select *Disconnect* inside the addon menu, the manager executes an atomic flush and completely deletes the custom sub-chain, instantly restoring your standard LibreELEC network parameters safely.
 *   **Home Timeout Delay (Seconds):** Automatically disconnects your active automated VPN mapping link when your system stays idle on the Kodi home screen for a set amount of time (between 3 and 30 seconds). This prevents using up unnecessary internet bandwidth in the background.
 
