@@ -21,4 +21,4 @@
 *   **Intelligent Throttling**: Implements a "Safety Fuse" logic that stands down after 10 failed reconnection attempts to preserve system resources and API provider query limits.
 *   **High-Visibility Alerts**: Enhanced Kodi notifications featuring art assets, ARGB color formatting, custom audio cues (`networkerror.wav`), and persistent on-screen menu saving reminders.
 *   **IPv6 Leak Protection**: Kernel-level hardening and dynamic DNS management prevent data leaks during VPN transitions.
-*   **Remote Optimized**: Automatically maps **F11** to trigger the VPN menu instantly from anywhere inside Kodi.
+*   **Remote Optimized**: Automatically maps **F11** and the **Blue button** on CEC-enabled TV remotes to trigger the VPN menu instantly from anywhere inside Kodi.
