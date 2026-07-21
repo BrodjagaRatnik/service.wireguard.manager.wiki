@@ -1,7 +1,12 @@
 ## 🚀 Features
+
 *   **Multi-Provider Architecture**: Native, integrated routing support across NordVPN, Private Internet Access (PIA), and Custom manual profile frameworks.
 *   **Dynamic PIA WireGuard Handshake**: Features an authenticated API endpoint handshake layer that automatically registers keys and parses split PGP signature tokens live.
-*   **Native WireGuard Integration**: Interfaces directly with LibreELEC's network stack for maximum speed and minimal routing overhead.
+*   **Native WireGuard Integration**: Interfaces directly with LibreELEC's network stack via `connmanctl` for maximum speed and minimal routing overhead.
+*   **Automated Upstream ConnMan FD Leak Mitigation**: Automatically deploys a system-level optimization on initialization (disabling `EnableOnlineCheck` and applying the `--nodnsproxy` flag via a systemd drop-in override) to flatline upstream file descriptor memory leaks without user intervention.
+*   **Zero-Leak Killswitch**: Kernel-level firewall enforcement via `connmanctl` blocks all WAN traffic instantly if the VPN tunnel drops.
+*   **LAN Whitelisting**: Maintains local network accessibility (SSH, Samba, local Kodi remotes) even when the killswitch is active.
+*   **Lazy-Loaded, Architecture-Agnostic Engine**: Pure Python core imports modules only when needed. Operates with a near-zero idle RAM footprint, running flawlessly on everything from legacy **Raspberry Pi 2 / 3b** hardware to modern **Raspberry Pi 4 / 5** and **x86 HTPC** systems.
 *   **Raspberry Pi 5 & 4 Optimized**: Specifically tuned timing profiles and platform-specific network delay detection reduce VPN switching and recovery times for both Pi 4 and Pi 5.
 *   **Live API Country Selector**: Replaced manual configuration ID inputs with a live, provider-driven multi-select context menu interface.
 *   **Space-Safe Service Matching**: Space-to-underscore string normalization ensures 100% accurate tracking searches against complex ConnMan network names.
