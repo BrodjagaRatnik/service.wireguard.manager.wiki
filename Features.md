@@ -7,7 +7,7 @@
 *   **Zero-Leak Killswitch**: Kernel-level firewall enforcement via `connmanctl` blocks all WAN traffic instantly if the VPN tunnel drops.
 *   **LAN Whitelisting**: Maintains local network accessibility (SSH, Samba, local Kodi remotes) even when the killswitch is active.
 *   **Lazy-Loaded, Architecture-Agnostic Engine**: Pure Python core imports modules only when needed. Operates with a near-zero idle RAM footprint, running flawlessly on everything from legacy **Raspberry Pi 2 / 3b** hardware to modern **Raspberry Pi 4 / 5** and **x86 HTPC** systems.
-*   **Raspberry Pi 5 & 4 Optimized**: Specifically tuned timing profiles and platform-specific network delay detection reduce VPN switching and recovery times for both Pi 4 and Pi 5.
+*   **Full Raspberry Pi Ecosystem Optimization**: Features hardware-adaptive timing matrices that automatically scale latency profiles from legacy **Raspberry Pi 2 / 3b** hardware up to high-performance **Raspberry Pi 4 / 5** environments to minimize VPN switching overhead and recovery delays.
 *   **Live API Country Selector**: Replaced manual configuration ID inputs with a live, provider-driven multi-select context menu interface.
 *   **Space-Safe Service Matching**: Space-to-underscore string normalization ensures 100% accurate tracking searches against complex ConnMan network names.
 *   **Automated Credential Ingest**: Separate, validated import loops read plaintext `.txt` or `.key` data files, execute instant Base64 encryption processing, and run auto-updates.
