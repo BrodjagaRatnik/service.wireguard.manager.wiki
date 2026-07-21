@@ -11,7 +11,7 @@
 *   **Live API Country Selector**: Replaced manual configuration ID inputs with a live, provider-driven multi-select context menu interface.
 *   **Space-Safe Service Matching**: Space-to-underscore string normalization ensures 100% accurate tracking searches against complex ConnMan network names.
 *   **Automated Credential Ingest**: Separate, validated import loops read plaintext `.txt` or `.key` data files, execute instant Base64 encryption processing, and run auto-updates.
-*   **Asynchronous State Shield**: Centralized tracking flags inside `/tmp` prevent racing conditions and separate automated video plugin mapping sessions from manual menu overrides.
+*   **Asynchronous State Shield**: Centralized tracking flags inside `userdata/addon_data/` prevent racing conditions and separate automated video plugin mapping sessions from manual menu overrides...
 *   **Smart Auto-Mappings**: Dynamically switches VPN locations based on the specific Kodi add-on or folder currently being browsed.
 *   **1Hz Physical Watchdog**: A standalone `systemd` service monitors hardware carrier status every second for near-instant detection of cable pulls or link loss.
 *   **Auto-Healing Failover**: Detects physical interface changes (Ethernet ⇆ Wi-Fi) and automatically resets retry budgets to ensure seamless recovery.
