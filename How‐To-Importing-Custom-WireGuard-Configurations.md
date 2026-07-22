@@ -33,7 +33,7 @@ WireGuard.MTU = 1420
 WireGuard.PrivateKey = YOUR_PRIVATE_KEY_HERE_======================
 WireGuard.PublicKey = VSa6XYcD279ahd3IuEiUH6VpXn0+h+kWrD4OcN1ExUs=
 WireGuard.DNS = 103.86.96.100, 103.86.99.100
-WireGuard.AllowedIPs = 0.0.0.0/1, 128.0.0.0/1
+WireGuard.AllowedIPs = 0.0.0.0/0, ::/0
 WireGuard.EndpointPort = 51820
 WireGuard.PersistentKeepalive = 25
 ```
