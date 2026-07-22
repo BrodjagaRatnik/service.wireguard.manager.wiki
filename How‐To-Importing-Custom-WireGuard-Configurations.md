@@ -15,9 +15,9 @@ If you want to use a VPN provider that is not built into the addon by default, y
 Before importing your file, make sure it is saved with a `.config` extension (for example: `belgium.config`) and matches the official ConnMan platform layout.
 
 #### 💡 The LibreELEC Speed & Freeze Fix
-To prevent your custom connection from freezing, dropping out, or lagging during network speed tests, **do not use** the standard `0.0.0.0/0` range. 
+To prevent your custom connection from freezing, dropping out, or lagging during network speed tests, **do not use** the standard `0.0.0.0/0` range use WireGuard.AllowedIPs = 0.0.0.0/0, ::/0. 
 
-Instead, split the internet traffic in half by using `0.0.0.0/1, 128.0.0.0/1`. This tells the system that the VPN has absolute priority, eliminating all freezes while keeping your local network shares (Samba/SMB) working perfectly.
+Or, split the internet traffic in half by using `0.0.0.0/1, 128.0.0.0/1`. This tells the system that the VPN has absolute priority, eliminating all freezes while keeping your local network shares (Samba/SMB) working perfectly.
 
 #### Example: `belgium.config`
 You can use this exact template for your custom profile. Just swap out the IP addresses and your keys:
