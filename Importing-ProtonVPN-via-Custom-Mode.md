@@ -18,7 +18,7 @@ WireGuard.MTU = 1420
 WireGuard.PrivateKey = YOUR_PROTON_PRIVATE_KEY_===================
 WireGuard.PublicKey = YOUR_PROTON_SERVER_PUBLIC_KEY_==============
 WireGuard.DNS = 10.2.0.1
-WireGuard.AllowedIPs = 0.0.0.0/1, 128.0.0.0/1
+WireGuard.AllowedIPs = 0.0.0.0/0, ::/0
 WireGuard.EndpointPort = 51820
 WireGuard.PersistentKeepalive = 25
 ```
