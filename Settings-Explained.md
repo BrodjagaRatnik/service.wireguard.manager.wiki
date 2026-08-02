@@ -84,7 +84,6 @@ Advanced tools to help you troubleshoot, fix issues, and restart services.
 *   **Check Service Status:** Checks the system to see if the background VPN monitoring loop and timers are active.
 *   **Restart Service:** Restarts the background listener engine if your automatic connection switching ever freezes up.
 *   **Force Reinstall:** Overwrites and repairs broken system settings, background services, and remote control buttons.
-*   **DNS Leak Test:** Runs a quick network test to check that your internet company cannot see what you are doing and that your data is fully secure inside the WireGuard link.
 *   **Clear VPN Profiles:** Closes the active network connection, purges saved profile data from device storage without wiping menu choices, and atomically clears the firewall killswitch to prevent network isolation.
 *   **Factory Reset:** Complete reset. Erases all tokens, database settings, and logs.
     *   *Note:* You must uninstall the add-on immediately after clicking this. This forces Kodi to empty its memory cache, otherwise your old settings will return when you reboot! Read the warning on your screen carefully.
