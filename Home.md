@@ -19,6 +19,7 @@ Welcome to the **WireGuard VPN Manager** wiki. This addon is a lightweight servi
 * ⚙️ [[Settings-Explained]]
 * 📑 [[Shortcuts & Logs]]
 * 🧹 [[Troubleshooting Guide]]
+* 🛑 [[Upstream ConnMan FD Leak & Automated Mitigation Guide]]
 * 📘 [[VPN Provider Integration Policy]]
 * 🔀 [[WireGuard Dual Bucket Routing Optimization]]
 * 📡 [[WireGuard Provider Architecture & Constraints]]
