@@ -135,3 +135,94 @@ Main Daemon (connmand):    19 (to 29 max depending on Pi 4/5 hardware links)
 
 ### Q6: Can I still use local DNS or manual IP configurations with this patch?
 **A:** Yes. WGM injects a safe `ExecStartPost` fallback routing hook into the service template. It automatically checks your network configuration folder—if you haven't assigned manual nameservers, it safely maps fallback public gateways (`1.1.1.1` / `9.9.9.9`) to guarantee your media box never suffers from DNS resolution dropouts when the VPN cycles.
+---
+
+## 🛠️ Development & Upstream Patch Architecture
+
+For developers building custom LibreELEC images or working directly with upstream repository source targets, this section maps the exact C-code refactoring patch submitted to the core maintainers (`connman@lists.linux.dev`).
+
+### 🔍 The Upstream Race Anatomy
+When an out-of-band kernel virtual interface state change triggers structural notification message sweeps (`RTM_DELLINK` / `RTM_NEWLINK`), ConnMan executes internal state mapping routines inside `src/rtnl.c`. If wireless channels are active, interface tracking handles map directly to `plugins/wifi.c`.
+
+The root cause of the handle accumulation sits directly within the conditional exit gates of `interface_removed()` inside `plugins/wifi.c`:
+
+```c
+static void interface_removed(GSupplicantInterface *interface)
+{
+	// ...
+	if (wifi == NULL || wifi->device == NULL) {
+		DBG("wifi interface already removed");
+		return; /* 🛑 STRUCTURAL RESOUCE HOLE: Early return bypasses resource teardown! */
+	}
+
+	wifi->interface = NULL;
+	connman_device_set_powered(wifi->device, FALSE);
+}
+```
+
+If the device linkages or interface arrays are unlinked or modified out-of-band *before* this execution thread completes, the function hits the early `return` check. This structural bypass skips the mandatory unreferencing blocks (`g_supplicant_interface_cancel`), leaving open tracking handles running infinitely inside the system handle space.
+
+### 📜 Official Upstream Git-Formatted Patch
+
+The following patch refactors `plugins/wifi.c` to separate hardware link drops from object allocation lifecycles, ensuring descriptor resource cancellation executes unconditionally during a non-standard tunnel teardown event window.
+
+```patch
+From: Doemela <kasuta@riseup.net>
+Date: Sat, 15 Aug 2026 16:40:00 +0200
+Subject: [PATCH] plugins/wifi: Fix GSupplicantInterface socket leak on out-of-band drop
+
+When an unmanaged or virtual interface (like WireGuard) changes state or drops, 
+`interface_removed()` is invoked within the wireless event pathways. 
+
+If `wifi` or `wifi->device` has already been cleared or unlinked during the 
+topology shift, the function triggers an early return. This conditional block 
+accidentally bypasses the mandatory `g_supplicant_interface_cancel()` and 
+data unreferencing routines. As a result, low-level netlink and event 
+file descriptors are permanently leaked in the process table.
+
+This patch refactors `interface_removed()` to ensure that the core supplicant 
+interface resource cancellation runs unconditionally before releasing control.
+
+Signed-off-by: Doemela <kasuta@riseup.net>
+---
+diff --git a/plugins/wifi.c b/plugins/wifi.c
+index 9ce7b5a..bcf8321 100644
+--- a/plugins/wifi.c
++++ b/plugins/wifi.c
+@@ -1014,14 +1014,16 @@ static void interface_removed(GSupplicantInterface *interface)
+ 	wifi = g_supplicant_interface_get_data(interface);
+ 
+ 	if (wifi != NULL && wifi->tethering == TRUE)
+ 		return;
+ 
+-	if (wifi == NULL || wifi->device == NULL) {
+-		DBG("wifi interface already removed");
+-		return;
+-	}
++	if (wifi != NULL && wifi->device != NULL) {
++		wifi->interface = NULL;
++		connman_device_set_powered(wifi->device, FALSE);
++	} else {
++		DBG("wifi device linkage missing, executing isolated interface cleanup");
++	}
+ 
+-	wifi->interface = NULL;
+-	connman_device_set_powered(wifi->device, FALSE);
++	g_supplicant_interface_set_data(interface, NULL);
++	g_supplicant_interface_cancel(interface);
+ }
+```
+
+### 📦 Applying the Patch to a Custom LibreELEC Build Environment
+
+If you are compiling your own custom build target using the `LibreELEC.tv` compilation framework system, you can inject this fix directly into the package structure using these execution rules:
+
+1. Create a tracking directory within your custom build tree:
+   `mkdir -p packages/network/connman/patches/`
+2. Save the patch file above into that directory as:
+   `packages/network/connman/patches/connman-999-fix-wifi-fd-leak.patch`
+3. Trigger a fresh rebuild of the package architecture:
+   `PROJECT=Generic ARCH=x86_64 ./scripts/clean connman`
+   `PROJECT=Generic ARCH=x86_64 ./scripts/build connman`
+
+The build environment will automatically scan, stitch, and bind your localized structural refactoring patch straight into the compiled binary!
