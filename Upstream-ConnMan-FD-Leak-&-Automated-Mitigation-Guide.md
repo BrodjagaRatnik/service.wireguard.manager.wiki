@@ -1,5 +1,3 @@
-# Upstream ConnMan Resource Leak & Mitigation Guide (v1.5.3+)
-
 This wiki page documents a severe, systemic resource-tracking bug within the upstream ConnMan (`connmand`) network manager code layer, how it impacts LibreELEC appliances running WireGuard tunnels over Wi-Fi, and the automated optimizations deployed in **WireGuard VPN Manager v1.5.3+** to permanently stabilize user deployments.
 
 ---
