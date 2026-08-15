@@ -221,8 +221,24 @@ If you are compiling your own custom build target using the `LibreELEC.tv` compi
    `mkdir -p packages/network/connman/patches/`
 2. Save the patch file above into that directory as:
    `packages/network/connman/patches/connman-999-fix-wifi-fd-leak.patch`
-3. Trigger a fresh rebuild of the package architecture:
-   `PROJECT=Generic ARCH=x86_64 ./scripts/clean connman`
-   `PROJECT=Generic ARCH=x86_64 ./scripts/build connman`
+3. Trigger a fresh rebuild of the package architecture matching your specific target hardware profile:
+
+**For PC / Intel / AMD (Generic x86_64 Target):**
+```bash
+PROJECT=Generic ARCH=x86_64 ./scripts/clean connman
+PROJECT=Generic ARCH=x86_64 ./scripts/build connman
+```
+
+**For Raspberry Pi 4 (32-bit ARM Target):**
+```bash
+PROJECT=RPi ARCH=arm ./scripts/clean connman
+PROJECT=RPi ARCH=arm ./scripts/build connman
+```
+
+**For Raspberry Pi 5 (64-bit AArch64 Target):**
+```bash
+PROJECT=RPi ARCH=aarch64 ./scripts/clean connman
+PROJECT=RPi ARCH=aarch64 ./scripts/build connman
+```
 
 The build environment will automatically scan, stitch, and bind your localized structural refactoring patch straight into the compiled binary!
