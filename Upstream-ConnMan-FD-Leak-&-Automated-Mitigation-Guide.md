@@ -116,3 +116,24 @@ VPN Daemon (connman-vpnd): 10
 Main Daemon (connmand):    19 (to 29 max depending on Pi 4/5 hardware links)
 ```
 
+---
+
+## ❓ Frequently Asked Questions (FAQ)
+
+### Q1: Why does this network crash only happen when using Wi-Fi?
+**A:** Because the upstream bug is located within ConnMan’s wireless-specific link-state tracking loops (`plugins/wifi.c`). When operating over Ethernet, those specific code routes are bypassed. On Wi-Fi, however, every VPN interface shift triggers unreleased Netlink and dynamic polling socket allocations that permanently accumulate.
+
+### Q2: Will the `LimitNOFILE=512` circuit breaker disconnect my stream or crash Kodi?
+**A:** No. If the file descriptor limit is hit on a wireless connection, systemd recycles the `connmand` background service in less than a second. Kodi and active video streams will not crash. At worst, you might see a brief 1-second pause in network traffic before the system automatically self-heals.
+
+### Q3: My settings file has lowercase keys like `onlinecheckmode`. Why do they fail?
+**A:** ConnMan uses a strict, case-sensitive configuration parser. If you use lowercase strings, ConnMan completely ignores them as invalid configuration lines and secretly falls back to its default background polling behaviors. It **must** be written as `OnlineCheckMode = none`.
+
+### Q4: Does this addon modify my read-only LibreELEC system partition?
+**A:** No. LibreELEC is a read-only appliance, but it provides a dedicated writable configuration directory at `/storage/.config/`. WGM installs its optimizations safely inside this user space, ensuring your core system partition remains completely untouched and safe for future LibreELEC system updates.
+
+### Q5: Will this fix become obsolete when the upstream developers patch ConnMan?
+**A:** No, this mitigation is built to be forward-compatible. If the upstream developers release a patched `connmand` binary that fixes the leak, our explicit camelCase overrides (`OnlineCheckMode = none`) and `--nodnsproxy` parameters will continue to act as excellent privacy and performance enhancements by stopping unnecessary background tracking telemetry.
+
+### Q6: Can I still use local DNS or manual IP configurations with this patch?
+**A:** Yes. WGM injects a safe `ExecStartPost` fallback routing hook into the service template. It automatically checks your network configuration folder—if you haven't assigned manual nameservers, it safely maps fallback public gateways (`1.1.1.1` / `9.9.9.9`) to guarantee your media box never suffers from DNS resolution dropouts when the VPN cycles.
