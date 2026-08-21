@@ -135,6 +135,7 @@ Main Daemon (connmand):    19 (to 29 max depending on Pi 4/5 hardware links)
 
 ### Q6: Can I still use local DNS or manual IP configurations with this patch?
 **A:** Yes. WGM injects a safe `ExecStartPost` fallback routing hook into the service template. It automatically checks your network configuration folder—if you haven't assigned manual nameservers, it safely maps fallback public gateways (`1.1.1.1` / `9.9.9.9`) to guarantee your media box never suffers from DNS resolution dropouts when the VPN cycles.
+
 ---
 
 ## 🛠️ Development & Upstream Patch Architecture
