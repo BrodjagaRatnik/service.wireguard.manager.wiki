@@ -1,56 +1,129 @@
-This wiki page documents a severe, systemic resource-tracking bug within the upstream ConnMan (`connmand`) network manager code layer, how it impacts LibreELEC appliances running WireGuard tunnels over Wi-Fi, and the automated optimizations deployed in **WireGuard VPN Manager v1.5.3+** to permanently stabilize user deployments.
+# Upstream ConnMan FD Leak: Fix & Automated Mitigation Guide
+
+This wiki page documents a severe resource-tracking bug in upstream ConnMan (`connmand`),
+its impact on LibreELEC appliances running WireGuard tunnels over Wi-Fi, and the
+**verified upstream fix** submitted by this project — plus the automated mitigation that
+**WireGuard VPN Manager v1.5.3+** deploys as a fallback for users on unpatched images.
+
+> **STATUS UPDATE (September 2026):** The leak has been reproduced, root-caused and
+> **fixed upstream**. Patch **[PATCH v7]** (`plugins/wifi: Fix GSupplicantInterface
+> socket leak during teardown`) was submitted to `connman@lists.linux.dev` on
+> 2026-09-20 by Doemela (kasuta@riseup.net) and verified on a stock LibreELEC 13
+> nightly. Verification data below. The automated mitigation remains active in the
+> addon as a safety net for users running older/unpatched ConnMan builds.
 
 ---
 
 ## 🛑 The Problem: The 1024 File Descriptor (FD) Crash Wall
 
-Older versions of `connmand` (up to version 2.0 under Linux Kernel 7.x/LibreELEC 13) contain structural resource-tracking bugs within their link-scanning and routing state machines. These bugs are triggered when out-of-band virtual network interfaces (such as standard kernel-space `wg0` tunnels) alter default routing metrics.
+Older versions of `connmand` (up to version 2.0 under Linux Kernel 7.x/LibreELEC 13)
+contain structural resource-tracking bugs within their link-scanning and routing state
+machines. These bugs are triggered when out-of-band virtual network interfaces (such as
+standard kernel-space `wg0` tunnels) alter default routing metrics.
 
-Through exhaustive platform testing across **Generic x86_64** and **Raspberry Pi 4/5** profiles, we isolated a dangerous two-phase file descriptor leak:
+Through platform testing across **Generic x86_64** and **Raspberry Pi 4/5** profiles,
+we isolated a compounding file descriptor leak:
 
-1. **The Global Layer**: An unconditional loop within ConnMan's internal DNS proxy and online reachability tracking engines that permanently orphans HTTP probes and socket handles during interface state changes.
-2. **The Wireless Layer (Severe Divergence)**: A persistent, compounding netlink (`nl80211`) handle leak that is **strictly Wi-Fi specific**. On a hardwired Ethernet connection, file descriptor counts remain completely flat and stable. However, on Wi-Fi links, cycling or disconnecting the WireGuard tunnel causes an immediate, massive spike in `connmand` file descriptors, abandoning groups of **5 sequential socket inodes** (or a massive surge of 72 FDs over an extended idle cycle) per event.
+1. **The Global Layer**: Unconditional loops within ConnMan's internal DNS proxy and
+   online reachability tracking that permanently orphan socket handles during interface
+   state changes.
+2. **The Wireless Layer (Severe Divergence)**: A persistent, compounding socket handle
+   leak that is **strictly Wi-Fi specific**. On a hardwired Ethernet connection, file
+   descriptor counts remain flat. On Wi-Fi links, cycling or disconnecting the WireGuard
+   tunnel causes fd counts to ratchet upward with **no recovery** — each teardown event
+   permanently strands open handles inside `connmand`'s process table.
 
 ### The Impact
-Because the default Linux kernel hard process ceiling allocates a maximum table threshold of **1024 open files**, this aggressive accumulation eventually breaches the OS boundary. Once reached:
+Because the default Linux kernel hard process ceiling allocates a maximum table
+threshold of **1024 open files**, this accumulation eventually breaches the OS boundary:
 * The core operating system drops all active IP routing tables.
 * Internet/local network connectivity drops completely.
-* Inbound SSH terminal sessions and local user controls are killed instantly.
-* The host system remains locked up until a hard power cycle is performed.
+* Inbound SSH sessions and local user controls are killed instantly.
+* The host remains locked up until a hard power cycle.
 
 ---
 
-## 🛠️ The Upstream Code Root Cause Analysis
+## ✅ THE FIX: Verified Upstream Patch (v7)
 
-Telemetry captures verify that the leak survives even when user-space proxy routing and web connectivity verification routines are fully turned off. This shifts the failure vector directly to the **Netlink event notification routines** and **interface link-state polling layers** within ConnMan's underlying C source architecture (`src/rtnl.c` and `plugins/wifi.c`).
+### Reproduction & Verification — LibreELEC 13 nightly 20260920-b68ee23
 
-Every 1.0s: ls -l /proc/$(pidof connmand)/fd | wc -l
-1. VPN Connected Baseline (Stable over Wi-Fi):   18 FDs
-2. Immediately After Disconnect (Leak Trigger):   34 FDs
-3. Idle Sitting (Low-frequency creeping loop):   63 FDs and climbing!
+Test rig: stock LE13 nightly (Generic x86_64, ConnMan 2.0, **iwd backend** — confirming
+the leak is not exclusive to wpa_supplicant systems), RTL8192CE Wi-Fi link, WireGuard
+VPN Manager addon performing manual NordVPN connect/disconnect cycles.
 
-### The Technical Leak Mechanism
-When a routing switch occurs over wireless architecture, ConnMan instantiates netlink event notification routines or local telemetry tracking channels. In a GLib-based C architecture, these descriptors are commonly wrapped using:
-```c
-GIOChannel *channel = g_io_channel_unix_new(fd);
+| Test | fd baseline | During VPN cycles | After cycles | Verdict |
+|------|-------------|-------------------|--------------|---------|
+| **Stock connmand** (no patch) | 22 | 25–50, monotonically rising | **49+, never recovers** | 🐛 Leak confirmed |
+| **Patched connmand** (v7 applied) | 35 (post-install settling) | 20–38 transient during connects | **22, fully stable** | ✅ Leak fixed |
+
+Live monitor used on both runs:
+
+```bash
+while true; do echo "$(date +%T) fd=$(ls /proc/$(pidof connmand)/fd | wc -l)"; sleep 5; done
 ```
-When an unmanaged interface (like `wg0`) drops abruptly, the state machine triggers an early `return` or a conditional error-handling bypass inside the event listener loop. Because this early exit path skips the mandatory cleanup sequences:
-1. `g_io_channel_unref(channel);`
-2. `close(fd);`
 
-The low-level socket descriptor remains completely orphaned and open in the active process table indefinitely.
+Note the defining symptom: with the patch, fd counts **return to baseline** after each
+teardown cycle. Without it, they ratchet upward permanently.
+
+### Root Cause — `interface_removed()` in `plugins/wifi.c`
+
+When an out-of-band kernel interface (like WireGuard's `wg0`) drops or changes state,
+ConnMan's rtnl event pathways invoke `interface_removed()` inside `plugins/wifi.c`.
+If the `wifi` linkage has already been cleared or unlinked during the topology shift,
+the function hits an early-return guard. That structural bypass skips the mandatory
+`g_supplicant_interface_cancel()` cleanup, leaving socket/event handles permanently
+orphaned in the process table.
+
+The fix separates the *hardware power-down* path (safe only when the device linkage
+exists) from the *interface resource cancellation*, which now runs **unconditionally**
+using the correct `struct wifi_data` type before returning.
+
+### The Submitted Patch
+
+Full commit message and verified data were sent as **[PATCH v7]** on 2026-09-20,
+threaded onto the original v1 submission
+(`<20260830133850.1423-1-kasuta@riseup.net>`). Latest status:
+patchwork.kernel.org/project/connman — thread "plugins/wifi: Fix GSupplicantInterface
+socket leak during teardown", submitter: Doemela.
+
+<!-- PATCH-DIFF: paste the complete `diff --git ... ` section from
+     /tmp/0001-plugins-wifi-Fix-GSupplicantInterface-socket-leak-du.patch
+     (everything below the `---` line) here -->
+
+### Applying the Patch to a Custom LibreELEC Build
+
+Using the `LibreELEC.tv` build framework:
+
+1. `mkdir -p packages/network/connman/patches/`
+2. Save the full patch file as:
+   `packages/network/connman/patches/connman-999-fix-wifi-fd-leak.patch`
+3. Rebuild the package for your target:
+
+**Generic x86_64:**
+```bash
+PROJECT=Generic ARCH=x86_64 ./scripts/clean connman
+PROJECT=Generic ARCH=x86_64 ./scripts/build connman
+```
+**Raspberry Pi 4 (32-bit ARM):**
+```bash
+PROJECT=RPi ARCH=arm ./scripts/clean connman
+PROJECT=RPi ARCH=arm ./scripts/build connman
+```
+**Raspberry Pi 5 (64-bit AArch64):**
+```bash
+PROJECT=RPi ARCH=aarch64 ./scripts/clean connman
+PROJECT=RPi ARCH=aarch64 ./scripts/build connman
+```
 
 ---
 
-## 🚀 The Solution: Automated Addon Service Mitigation
+## 🚀 Plan B: Automated Addon Mitigation (for unpatched images)
 
-To safeguard user environments from encountering system instability before an official upstream code fix is rolled into the core distribution, **WGM v1.5.3+ automatically deploys a multi-tier, zero-intervention hardware optimization during initialization**.
+Until the fix lands in shipping LibreELEC images, **WGM v1.5.3+ automatically deploys
+a mitigation layer during initialization** for users who cannot run a patched build.
+The addon silently provisions the following inside the writable storage partition:
 
-The addon silently provisions and locks down the following parameters directly within the storage partition:
-
-### 1. Forces Connection Privacy (`/storage/.config/connman_main.conf`)
-The addon automatically overrides your core configuration file using **strict case-sensitive camelCase keys**. Standard lowercase entries are rejected by ConnMan's GLib parser, rendering them useless.
-
+### 1. Connection Privacy (`/storage/.config/connman_main.conf`)
 ```ini
 [General]
 preferredtechnologies = ethernet,wifi,cellular
@@ -60,11 +133,12 @@ OnlineCheckIPv6URL =
 OnlineCheckInterval = 0
 OnlineCheckURL = 
 ```
-* **Why**: This completely shuts off ConnMan’s periodic internet accessibility probing subsystem and blocks it from attempting out-of-band WPAD/PAC proxy lookups, resolving infinite retry loops triggered by common home routers like Fritz!Box.
+* Shuts off ConnMan's periodic online probing subsystem and blocks out-of-band
+  WPAD/PAC proxy lookups that trigger infinite retry loops on common home routers
+  (Fritz!Box). Keys are **case-sensitive camelCase** — lowercase entries are silently
+  rejected by ConnMan's GLib parser.
 
-### 2. Deploys a Hardened Service Override (`/storage/.config/system.d/connman.service.d/override.conf`)
-A systemd service drop-in override is automatically injected to re-sandbox the background daemon runtime parameters safely:
-
+### 2. Hardened Service Override (`/storage/.config/system.d/connman.service.d/override.conf`)
 ```ini
 [Service]
 ExecStart=
@@ -73,173 +147,66 @@ ExecStartPost=/bin/sh -c "sleep 2; if ! grep -q 'Method=manual' /storage/.cache/
 LimitNOFILE=512
 LogRateLimitIntervalSec=0
 ```
-* **`--nodnsproxy`**: Runtime flag that completely bypasses ConnMan's corrupted internal DNS loop architecture.
-* **`LimitNOFILE=512` (The Native Circuit Breaker)**: *Crucial Parameter Change.* Setting this to a large value like `4096` is unsafe because it exceeds the OS unprivileged kernel default threshold (`1024`). Clamping this value strictly to **512** creates a secure runtime wrapper. If a user runs exclusively on Wi-Fi and cycles the VPN repeatedly, systemd will cleanly catch, terminate, and gracefully restart the daemon *before* it can reach the global OS exhaustion threshold, keeping local host networking and user terminal connections active.
-* **`LogRateLimitIntervalSec=0`**: Prevents systemd from locking out or throttling diagnostic events during a rapid interface shift.
+* **`--nodnsproxy`**: bypasses ConnMan's internal DNS loop.
+* **`LimitNOFILE=512` (circuit breaker)**: clamps the daemon's fd ceiling well below
+  the kernel's 1024 hard limit. If a Wi-Fi user cycles the VPN repeatedly on an
+  unpatched image, systemd cleanly catches, terminates and restarts the daemon
+  *before* global OS exhaustion — keeping networking and SSH alive.
+* **`LogRateLimitIntervalSec=0`**: keeps diagnostics unthrottled during rapid
+  interface shifts.
 
 ---
 
 ## 🔍 How to Verify Runtime Stability
 
-You can track your resource metrics live directly from your LibreELEC terminal window to confirm the optimization layer is actively running.
-
-### 1. Verify Active File Limits
-Run the following command to check the operational limit table boundaries for the running daemon process space:
+### 1. Check the active fd limit
 ```bash
 cat /proc/$(pidof connmand)/limits | grep -E 'Max open files'
 ```
-**Expected Secure Output:**
-```text
-Max open files            512                  512                  files
-```
+Mitigation active: `Max open files  512  512  files`.
+Patched/stock image without mitigation: typically `1024  1048576  files`.
 
-### 2. Verify Active Logging State
-Query your journal to verify that the uppercase configuration settings were read properly by the parser engine:
+### 2. Live handle tracking
 ```bash
-journalctl -u connman -n 20 --no-pager
+watch -n 1 "echo -n 'Main Daemon (connmand):    '; ls -l /proc/\$(pidof connmand)/fd 2>/dev/null | wc -l"
 ```
-**Expected Secure Entry Line:**
-```text
-connmand[xxxxxx]: Online check disabled; interface eth0 [ ethernet ] remains in ready state.
-```
-
-### 3. Live Handle Tracking Profile
-Run this active terminal monitor rule to track your `connman-vpnd` and `connmand` process handles side-by-side:
-```bash
-watch -n 1 "echo -n 'VPN Daemon (connman-vpnd): '; ls -l /proc/\$(pidof connman-vpnd)/fd 2>/dev/null | wc -l; echo -n 'Main Daemon (connmand):    '; ls -l /proc/\$(pidof connmand)/fd 2>/dev/null | wc -l"
-```
-Under optimized conditions, even after extensive interface switching loops, your metrics should remain completely flatlined within a healthy operational baseline profile:
-```text
-VPN Daemon (connman-vpnd): 10
-Main Daemon (connmand):    19 (to 29 max depending on Pi 4/5 hardware links)
-```
+Healthy behavior on a **patched** connmand: transient spikes during VPN connects,
+then full recovery to baseline (~20–22 on Generic x86_64, up to ~29 on Pi profiles).
+On an unpatched connmand you will see the tell-tale monotonic ratchet instead.
 
 ---
 
-## ❓ Frequently Asked Questions (FAQ)
+## ❓ FAQ
 
-### Q1: Why does this network crash only happen when using Wi-Fi?
-**A:** Because the upstream bug is located within ConnMan’s wireless-specific link-state tracking loops (`plugins/wifi.c`). When operating over Ethernet, those specific code routes are bypassed. On Wi-Fi, however, every VPN interface shift triggers unreleased Netlink and dynamic polling socket allocations that permanently accumulate.
+### Q1: Why does this only happen on Wi-Fi?
+**A:** The bug lives in ConnMan's wireless interface tracking (`plugins/wifi.c`).
+Ethernet sessions bypass those code routes. Verified on LE13 with both wpa_supplicant
+and iwd backends.
 
-### Q2: Will the `LimitNOFILE=512` circuit breaker disconnect my stream or crash Kodi?
-**A:** No. If the file descriptor limit is hit on a wireless connection, systemd recycles the `connmand` background service in less than a second. Kodi and active video streams will not crash. At worst, you might see a brief 1-second pause in network traffic before the system automatically self-heals.
+### Q2: Will the `LimitNOFILE=512` breaker disrupt my stream?
+**A:** No. If the limit is hit on an unpatched image, systemd recycles `connmand`
+in under a second. On a patched build the breaker simply never trips.
 
-### Q3: My settings file has lowercase keys like `onlinecheckmode`. Why do they fail?
-**A:** ConnMan uses a strict, case-sensitive configuration parser. If you use lowercase strings, ConnMan completely ignores them as invalid configuration lines and secretly falls back to its default background polling behaviors. It **must** be written as `OnlineCheckMode = none`.
+### Q3: My settings use lowercase keys like `onlinecheckmode`. Why don't they work?
+**A:** ConnMan's parser is case-sensitive. It silently ignores lowercase entries and
+falls back to default polling. It **must** be `OnlineCheckMode = none`.
 
-### Q4: Does this addon modify my read-only LibreELEC system partition?
-**A:** No. LibreELEC is a read-only appliance, but it provides a dedicated writable configuration directory at `/storage/.config/`. WGM installs its optimizations safely inside this user space, ensuring your core system partition remains completely untouched and safe for future LibreELEC system updates.
+### Q4: Does the addon touch my read-only system partition?
+**A:** No. Everything installs under `/storage/.config/`. Building a patched image
+(via the instructions above) is a separate, optional route for custom builders.
 
-### Q5: Will this fix become obsolete when the upstream developers patch ConnMan?
-**A:** No, this mitigation is built to be forward-compatible. If the upstream developers release a patched `connmand` binary that fixes the leak, our explicit camelCase overrides (`OnlineCheckMode = none`) and `--nodnsproxy` parameters will continue to act as excellent privacy and performance enhancements by stopping unnecessary background tracking telemetry.
+### Q5: What happens when the upstream fix ships?
+**A:** The mitigation layer is forward-compatible and harmless on patched builds:
+`OnlineCheckMode = none` and `--nodnsproxy` keep acting as privacy/performance
+enhancements. Users who run a patched image can remove the override — fd counts stay
+stable natively.
 
-### Q6: Can I still use local DNS or manual IP configurations with this patch?
-**A:** Yes. WGM injects a safe `ExecStartPost` fallback routing hook into the service template. It automatically checks your network configuration folder—if you haven't assigned manual nameservers, it safely maps fallback public gateways (`1.1.1.1` / `9.9.9.9`) to guarantee your media box never suffers from DNS resolution dropouts when the VPN cycles.
+### Q6: Can I still use local DNS or manual IP configurations?
+**A:** Yes. The `ExecStartPost` hook checks your ConnMan service settings first and
+only falls back to public resolvers (`1.1.1.1` / `9.9.9.9`) when no manual
+nameservers are configured.
 
 ---
 
-## 🛠️ Development & Upstream Patch Architecture
-
-For developers building custom LibreELEC images or working directly with upstream repository source targets, this section maps the exact C-code refactoring patch submitted to the core maintainers (`connman@lists.linux.dev`).
-
-### 🔍 The Upstream Race Anatomy
-When an out-of-band kernel virtual interface state change triggers structural notification message sweeps (`RTM_DELLINK` / `RTM_NEWLINK`), ConnMan executes internal state mapping routines inside `src/rtnl.c`. If wireless channels are active, interface tracking handles map directly to `plugins/wifi.c`.
-
-The root cause of the handle accumulation sits directly within the conditional exit gates of `interface_removed()` inside `plugins/wifi.c`:
-
-```c
-static void interface_removed(GSupplicantInterface *interface)
-{
-	// ...
-	if (wifi == NULL || wifi->device == NULL) {
-		DBG("wifi interface already removed");
-		return; /* 🛑 STRUCTURAL RESOUCE HOLE: Early return bypasses resource teardown! */
-	}
-
-	wifi->interface = NULL;
-	connman_device_set_powered(wifi->device, FALSE);
-}
-```
-
-If the device linkages or interface arrays are unlinked or modified out-of-band *before* this execution thread completes, the function hits the early `return` check. This structural bypass skips the mandatory unreferencing blocks (`g_supplicant_interface_cancel`), leaving open tracking handles running infinitely inside the system handle space.
-
-### 📜 Official Upstream Git-Formatted Patch
-
-The following patch refactors `plugins/wifi.c` to separate hardware link drops from object allocation lifecycles, ensuring descriptor resource cancellation executes unconditionally during a non-standard tunnel teardown event window.
-
-```patch
-From: Doemela <kasuta@riseup.net>
-Date: Sat, 15 Aug 2026 16:40:00 +0200
-Subject: [PATCH] plugins/wifi: Fix GSupplicantInterface socket leak on out-of-band drop
-
-When an unmanaged or virtual interface (like WireGuard) changes state or drops, 
-`interface_removed()` is invoked within the wireless event pathways. 
-
-If `wifi` or `wifi->device` has already been cleared or unlinked during the 
-topology shift, the function triggers an early return. This conditional block 
-accidentally bypasses the mandatory `g_supplicant_interface_cancel()` and 
-data unreferencing routines. As a result, low-level netlink and event 
-file descriptors are permanently leaked in the process table.
-
-This patch refactors `interface_removed()` to ensure that the core supplicant 
-interface resource cancellation runs unconditionally before releasing control.
-
-Signed-off-by: Doemela <kasuta@riseup.net>
----
-diff --git a/plugins/wifi.c b/plugins/wifi.c
-index 9ce7b5a..bcf8321 100644
---- a/plugins/wifi.c
-+++ b/plugins/wifi.c
-@@ -1014,14 +1014,16 @@ static void interface_removed(GSupplicantInterface *interface)
- 	wifi = g_supplicant_interface_get_data(interface);
- 
- 	if (wifi != NULL && wifi->tethering == TRUE)
- 		return;
- 
--	if (wifi == NULL || wifi->device == NULL) {
--		DBG("wifi interface already removed");
--		return;
--	}
-+	if (wifi != NULL && wifi->device != NULL) {
-+		wifi->interface = NULL;
-+		connman_device_set_powered(wifi->device, FALSE);
-+	} else {
-+		DBG("wifi device linkage missing, executing isolated interface cleanup");
-+	}
- 
--	wifi->interface = NULL;
--	connman_device_set_powered(wifi->device, FALSE);
-+	g_supplicant_interface_set_data(interface, NULL);
-+	g_supplicant_interface_cancel(interface);
- }
-```
-
-### 📦 Applying the Patch to a Custom LibreELEC Build Environment
-
-If you are compiling your own custom build target using the `LibreELEC.tv` compilation framework system, you can inject this fix directly into the package structure using these execution rules:
-
-1. Create a tracking directory within your custom build tree:
-   `mkdir -p packages/network/connman/patches/`
-2. Save the patch file above into that directory as:
-   `packages/network/connman/patches/connman-999-fix-wifi-fd-leak.patch`
-3. Trigger a fresh rebuild of the package architecture matching your specific target hardware profile:
-
-**For PC / Intel / AMD (Generic x86_64 Target):**
-```bash
-PROJECT=Generic ARCH=x86_64 ./scripts/clean connman
-PROJECT=Generic ARCH=x86_64 ./scripts/build connman
-```
-
-**For Raspberry Pi 4 (32-bit ARM Target):**
-```bash
-PROJECT=RPi ARCH=arm ./scripts/clean connman
-PROJECT=RPi ARCH=arm ./scripts/build connman
-```
-
-**For Raspberry Pi 5 (64-bit AArch64 Target):**
-```bash
-PROJECT=RPi ARCH=aarch64 ./scripts/clean connman
-PROJECT=RPi ARCH=aarch64 ./scripts/build connman
-```
-
-The build environment will automatically scan, stitch, and bind your localized structural refactoring patch straight into the compiled binary!
+*Maintained by the WireGuard VPN Manager project. Upstream patch author:
+Doemela (kasuta@riseup.net). Last updated: 2026-09-20.*
