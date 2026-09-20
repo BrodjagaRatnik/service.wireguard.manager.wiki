@@ -86,6 +86,7 @@ threaded onto the original v1 submission
 patchwork.kernel.org/project/connman — thread "plugins/wifi: Fix GSupplicantInterface
 socket leak during teardown", submitter: Doemela.
 
+```
 diff --git a/plugins/wifi.c b/plugins/wifi.c
 index 9ce7b5a3..d17588be 100644
 --- a/plugins/wifi.c
@@ -121,6 +122,7 @@ index 9ce7b5a3..d17588be 100644
  }
 --
 2.47.3
+```
 
 ### Applying the Patch to a Custom LibreELEC Build
 
