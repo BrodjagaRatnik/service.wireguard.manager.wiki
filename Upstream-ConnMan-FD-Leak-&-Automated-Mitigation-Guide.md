@@ -85,45 +85,43 @@ threaded onto the original v1 submission
 (`<20260830133850.1423-1-kasuta@riseup.net>`). Latest status:
 patchwork.kernel.org/project/connman — thread "plugins/wifi: Fix GSupplicantInterface
 socket leak during teardown", submitter: Doemela.
-
-```
+```patch
 diff --git a/plugins/wifi.c b/plugins/wifi.c
 index 9ce7b5a3..d17588be 100644
 --- a/plugins/wifi.c
 +++ b/plugins/wifi.c
 @@ -2734,8 +2734,10 @@ static void interface_state(GSupplicantInterface *interface)
-
+ 
  static void interface_removed(GSupplicantInterface *interface)
  {
--       const char *ifname = g_supplicant_interface_get_ifname(interface);
-        struct wifi_data *wifi;
-+       const char *ifname;
+-	const char *ifname = g_supplicant_interface_get_ifname(interface);
+ 	struct wifi_data *wifi;
++	const char *ifname;
 +
-+       ifname = g_supplicant_interface_get_ifname(interface);
-
-        DBG("ifname %s", ifname);
-
++	ifname = g_supplicant_interface_get_ifname(interface);
+ 
+ 	DBG("ifname %s", ifname);
+ 
 @@ -2747,12 +2749,11 @@ static void interface_removed(GSupplicantInterface *interface)
-        if (wifi && wifi->tethering)
-                return;
-
--       if (!wifi || !wifi->device) {
--               DBG("wifi interface already removed");
--               return;
--       }
-+       if (wifi != NULL && wifi->device != NULL)
-+               connman_device_set_powered(wifi->device, FALSE);
-
--       connman_device_set_powered(wifi->device, false);
-+       g_supplicant_interface_set_data(interface, NULL);
-+       g_supplicant_interface_cancel(interface);
-
-        check_p2p_technology();
+ 	if (wifi && wifi->tethering)
+ 		return;
+ 
+-	if (!wifi || !wifi->device) {
+-		DBG("wifi interface already removed");
+-		return;
+-	}
++	if (wifi != NULL && wifi->device != NULL)
++		connman_device_set_powered(wifi->device, FALSE);
+ 
+-	connman_device_set_powered(wifi->device, false);
++	g_supplicant_interface_set_data(interface, NULL);
++	g_supplicant_interface_cancel(interface);
+ 
+ 	check_p2p_technology();
  }
---
+-- 
 2.47.3
 ```
-
 ### Applying the Patch to a Custom LibreELEC Build
 
 Using the `LibreELEC.tv` build framework:
