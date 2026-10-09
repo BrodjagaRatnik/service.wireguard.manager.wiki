@@ -6,7 +6,7 @@ ProtonVPN works beautifully with this addon via the Custom import feature. Here 
 2. Log into your **ProtonVPN Dashboard** in your web browser.
 3. Go to **Downloads** -> **WireGuard configuration**.
 4. Select your desired country, download the `.conf` file, and rename it to something like `proton_netherlands.config`.
-5. Open the file in a text editor and ensure it matches the layout below, adding the `0.0.0.0/1, 128.0.0.0/1` optimization fix to prevent system locks:
+
 ```text
 [provider_wireguard]
 Type = WireGuard
