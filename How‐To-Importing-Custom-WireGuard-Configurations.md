@@ -1,40 +1,78 @@
-If you want to use a VPN provider that is not built into the addon by default, you can easily use the **Custom** mode. This allows you to import any existing `.config` file directly into the addon.
+## Automatic conversion
 
----
+Any `.conf` or `.config` file placed in the selected import folder is inspected before import. Two layouts are recognised:
 
-### Step 1: Set up the Addon Menu
+- **Standard WireGuard layout** — contains `[Interface]` and/or `[Peer]`. The add-on translates it into the ConnMan layout automatically. This is what ProtonVPN, Mullvad, IVPN, Windscribe and most other providers distribute.
+- **ConnMan layout** — contains `[provider_wireguard]`. The file is imported unchanged, apart from the usual `Name =` handling.
 
-1. Open the addon settings.
-2. Under the **VPN Provider** list, select `Custom (Import .config file)`.
-3. An import button will appear directly below it. Click on it to browse your local storage and select your `.config` file.
+Because both layouts are accepted, the manual conversion described further down this page is only needed on older add-on versions, or when you want to inspect and adjust the fields yourself before importing.
 
----
+## Using the Custom Import feature
 
-### Step 2: Preparing your Custom `.config` file
+1. Prepare your WireGuard configuration files (either single files or a folder containing multiple files).
+2. Open the **WireGuard Manager** add-on in Kodi.
+3. Navigate to **Settings → Import**.
+4. Choose either:
+   - **Import Single File** — browse to a single `.conf` or `.config` file.
+   - **Import Whole Folder** — browse to a folder containing multiple WireGuard configs for bulk import.
+5. Select your target and confirm. The add-on displays a progress bar during the import.
+6. When complete, the imported profiles appear in the Custom connection list.
 
-Before importing your file, make sure it is saved with a `.config` extension (for example: `belgium.config`) and matches the official ConnMan platform layout.
+### Field coverage
 
-#### 💡 The LibreELEC Speed & Freeze Fix
-To prevent your custom connection from freezing, dropping out, or lagging during network speed tests, **do not use** the standard `0.0.0.0/0` range. Use `WireGuard.AllowedIPs = 0.0.0.0/0, ::/0` instead.
+Copied through unchanged: `PrivateKey`, `Address`, `DNS`, `AllowedIPs`, `PublicKey`, `Endpoint`, `PersistentKeepalive`, plus `ListenPort` and `MTU` when the provider states them.
 
-#### Example: `belgium.config`
-You can use this exact template for your custom profile. Just swap out the IP addresses and your keys:
+Added only when absent: `WireGuard.ListenPort = 51820`, `WireGuard.MTU = 1420`.
 
-```text
+Not translated: `PresharedKey`, `Table`, `PostUp`, `PreDown`, `FwMark`, comment and metadata lines, and any `[Peer]` block after the first.
+
+## Manual import procedure (old versions or manual adjustments)
+
+If you prefer to prepare the file yourself before importing:
+
+### Standard WireGuard layout (most providers)
+
+The add-on expects the following structure for ConnMan:
+
+```
 [provider_wireguard]
 Type = WireGuard
-Name = Custom_Belgium
-Host = 146.70.55.43
-WireGuard.Address = 10.5.0.2/32
+Name = Custom_<CountryOrServer>
+Host = <IP_address_only_from_Endpoint>
+WireGuard.Address = <client_address_from_interface>
 WireGuard.ListenPort = 51820
 WireGuard.MTU = 1420
-WireGuard.PrivateKey = YOUR_PRIVATE_KEY_HERE_======================
-WireGuard.PublicKey = VSa6XYcD279ahd3IuEiUH6VpXn0+h+kWrD4OcN1ExUs=
-WireGuard.DNS = 103.86.96.100, 103.86.99.100
-WireGuard.AllowedIPs = 0.0.0.0/0, ::/0
-WireGuard.EndpointPort = 51820
-WireGuard.PersistentKeepalive = 25
+WireGuard.PrivateKey = <private_key_from_interface>
+WireGuard.PublicKey = <public_key_from_peer>
+WireGuard.DNS = <dns_servers_from_interface>
+WireGuard.AllowedIPs = <allowed_ips_from_peer>
+WireGuard.EndpointPort = <port_from_endpoint>
+WireGuard.PersistentKeepalive = <keepalive_value_if_present>
 ```
 
-### Step 3: Import and Run
-Once you select and import this file through the addon settings, click **OK** to save your settings menu. Open the addon launcher, select your newly imported custom profile, and you are ready to roll!
+Derivation rules:
+
+- From `Endpoint = <ip>:<port>`, split into `Host = <ip>` and `WireGuard.EndpointPort = <port>`.
+- Map all keys with the `WireGuard.` prefix to the corresponding provider values.
+
+### Already ConnMan-formatted profiles
+
+A file starting with `[provider_wireguard]` requires no transformation. You may place it directly into the import folder or import it via the add-on. The `Name =` field is injected or corrected if missing.
+
+## Troubleshooting
+
+### Import says "No valid WireGuard profiles found"
+
+- Ensure the file ends in `.conf` or `.config`.
+- Verify the file contains either `[Interface]`/`[Peer]` or `[provider_wireguard]`.
+- Check for encoding issues — save as plain UTF-8 text.
+
+### Connection fails immediately
+
+- Confirm the `Host` field contains an IP address, not a hostname.
+- Verify the private key matches your account.
+
+### Profiles disappear after restart
+
+- Save settings before exiting the add-on — profiles are not persisted without saving.
+- If profiles vanish after Kodi restarts, check that the import folder path remains accessible.
