@@ -50,3 +50,5 @@ If your desired provider meets all the green-lit requirements above:
 1. Open a new **Feature Request** using the official issue form template.
 2. Provide direct links to the provider's official, open public API developer documentation.
 3. Provide a working sample of a raw, unedited JSON server-list array response.
+
+Requests that do not include working public documentation links or are missing the verified checklist will be closed automatically to keep repository history clean.
