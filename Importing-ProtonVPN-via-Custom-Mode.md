@@ -37,6 +37,10 @@ Comment lines and provider metadata such as `# Key for`, `# Bouncing`, `# NetShi
 
 - **FQDN endpoints are not resolved.** If a provider ships a hostname instead of an IP address, the hostname is copied through unchanged and ConnMan may reject it. Replace it with the resolved IP address in that case.
 - **Already-ConnMan profiles are never rewritten.** A file that already starts with `[provider_wireguard]` is imported byte-for-byte, so existing hand-made profiles keep working exactly as before.
+> [!Important]
+> *IPv6 leakage prevention.* If your provider includes IPv6 addresses or DNS servers and 
+> you do not want IPv6 enabled, delete the IPv6 portion from the WireGuard.Address and 
+> WireGuard.DNS lines manually after import.
 
 ### Manual method (older add-on versions)
 
