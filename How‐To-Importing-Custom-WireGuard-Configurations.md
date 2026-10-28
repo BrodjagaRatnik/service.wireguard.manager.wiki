@@ -26,7 +26,7 @@ Added only when absent: `WireGuard.ListenPort = 51820`, `WireGuard.MTU = 1420`.
 
 Not translated: `PresharedKey`, `Table`, `PostUp`, `PreDown`, `FwMark`, comment and metadata lines, and any `[Peer]` block after the first.
 
-> [!Important]
+> [!Tip]
 > *IPv6 leakage prevention.* If your provider includes IPv6 addresses or DNS servers and 
 > you do not want IPv6 enabled, delete the IPv6 portion from the WireGuard.Address and 
 > WireGuard.DNS lines manually after import.
