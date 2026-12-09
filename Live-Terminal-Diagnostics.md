@@ -1,12 +1,9 @@
 # (`wgm-stats.sh`)
 For power users and developers, the WireGuard Manager includes a high-performance terminal dashboard (`wgm-stats.sh`). This script provides zero-overhead, real-time tracking of network throughput, active ISP geolocation routing, and synchronized log auditing directly inside an SSH terminal session.
 
----
-
 ## 💾 1. Installation & Setup
 
 To deploy the diagnostics dashboard permanently onto your LibreELEC filesystem, run these commands inside your SSH terminal shell:
-
 ```bash
 # 1. Create a dedicated scripts directory
 mkdir -p /storage/.config/scripts
@@ -24,8 +21,6 @@ Execute this command at any time to initialize the live dashboard display loop:
 bash /storage/.config/scripts/wgm-stats.sh
 ```
 *   **To Stop**: Press **`[Ctrl+C]`** on your keyboard to terminate the diagnostics interface loop and return cleanly to the bash prompt.
-
----
 
 ## 📊 2. Dashboard Sections Explained
 
@@ -53,8 +48,6 @@ The dashboard interacts with `journalctl` to dynamically filter system messages 
 The console tracks your active Kodi log file (`/storage/.kodi/temp/kodi.log`), isolates statements with the `service.wireguard.manager` tag identifier, and splits output states dynamically:
 *   **Alert Matrix Interceptor**: If structural strings containing `error` or `warning` occur within a rolling 5-minute window, the script prints a high-visibility warning tracking list.
 *   **Activity Monitor Tracker**: If everything is stable, it prints a clean trace list of the latest 8 system commands.
-
----
 
 ## 🧹 3. Custom Error Filtering (Optional Configuration)
 
