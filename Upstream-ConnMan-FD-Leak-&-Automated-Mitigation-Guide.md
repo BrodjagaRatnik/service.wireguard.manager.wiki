@@ -1,5 +1,3 @@
-# Upstream ConnMan FD Leak: Fix & Automated Mitigation Guide
-
 This wiki page documents a severe resource-tracking bug in upstream ConnMan (`connmand`),
 its impact on LibreELEC appliances running WireGuard tunnels over Wi-Fi, and the
 **verified upstream fix** submitted by this project — plus the automated mitigation that
@@ -11,8 +9,6 @@ its impact on LibreELEC appliances running WireGuard tunnels over Wi-Fi, and the
 > 2026-09-20 by Doemela (kasuta@riseup.net) and verified on a stock LibreELEC 13
 > nightly. Verification data below. The automated mitigation remains active in the
 > addon as a safety net for users running older/unpatched ConnMan builds.
-
----
 
 ## 🛑 The Problem: The 1024 File Descriptor (FD) Crash Wall
 
@@ -40,8 +36,6 @@ threshold of **1024 open files**, this accumulation eventually breaches the OS b
 * Internet/local network connectivity drops completely.
 * Inbound SSH sessions and local user controls are killed instantly.
 * The host remains locked up until a hard power cycle.
-
----
 
 ## ✅ THE FIX: Verified Upstream Patch (v7)
 
@@ -147,8 +141,6 @@ PROJECT=RPi ARCH=aarch64 ./scripts/clean connman
 PROJECT=RPi ARCH=aarch64 ./scripts/build connman
 ```
 
----
-
 ## 🚀 Plan B: Automated Addon Mitigation (for unpatched images)
 
 Until the fix lands in shipping LibreELEC images, **WGM v1.5.3+ automatically deploys
@@ -187,8 +179,6 @@ LogRateLimitIntervalSec=0
 * **`LogRateLimitIntervalSec=0`**: keeps diagnostics unthrottled during rapid
   interface shifts.
 
----
-
 ## 🔍 How to Verify Runtime Stability
 
 ### 1. Check the active fd limit
@@ -205,8 +195,6 @@ watch -n 1 "echo -n 'Main Daemon (connmand):    '; ls -l /proc/\$(pidof connmand
 Healthy behavior on a **patched** connmand: transient spikes during VPN connects,
 then full recovery to baseline (~20–22 on Generic x86_64, up to ~29 on Pi profiles).
 On an unpatched connmand you will see the tell-tale monotonic ratchet instead.
-
----
 
 ## ❓ FAQ
 
@@ -237,8 +225,6 @@ stable natively.
 **A:** Yes. The `ExecStartPost` hook checks your ConnMan service settings first and
 only falls back to public resolvers (`1.1.1.1` / `9.9.9.9`) when no manual
 nameservers are configured.
-
----
 
 *Maintained by the WireGuard VPN Manager project. Upstream patch author:
 Doemela (kasuta@riseup.net). Last updated: 2026-09-20.*
