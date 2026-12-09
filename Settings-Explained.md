@@ -2,8 +2,6 @@
 
 This guide explains what each setting in the interface does and how it affects your VPN connection.
 
----
-
 ## 🛠 1. General Settings
 
 This section handles the basic setup, disclaimers, and your chosen VPN provider.
@@ -26,8 +24,6 @@ Depending on your provider, different options will appear:
 *   **Custom Mode:**
     *   **Import Custom Config:** Opens a local file browser to let you import your own standalone `.config` connection profiles directly.
 
----
-
 ## ⏳ 2. Provider Specific Settings
 
 These settings control how your connection maps stay updated and how long connections last.
@@ -42,8 +38,6 @@ These settings control how your connection maps stay updated and how long connec
 When you manually select *Disconnect* inside the addon menu, the manager executes an atomic flush and completely deletes the custom sub-chain, instantly restoring your standard LibreELEC network parameters safely.
 *   **Home Timeout Delay (Seconds):** Automatically disconnects your active automated VPN mapping link when your system stays idle on the Kodi home screen for a set amount of time (between 3 and 30 seconds). This prevents using up unnecessary internet bandwidth in the background.
 
----
-
 ## ⚙️ 3. VPN Management
 
 This section handles selecting locations and managing server files.
@@ -56,8 +50,6 @@ This section handles selecting locations and managing server files.
 ### 🛠 System Operations
 *   **Update/Regenerate Configs:** Builds and writes fresh profile configuration blocks onto your device storage based on your settings.
 *   **Clear All Configs:** Deletes all generated provider server files from your device storage instantly.
-
----
 
 ## 🗺 4. VPN Mapping (The Priority System)
 
@@ -75,8 +67,6 @@ This automated tool pairs specific VPN locations directly to individual Kodi vid
 ⚠️ **Important Tip for UK Streaming:** 
 > When configuring automated app maps for the United Kingdom slot, wait a second until the VPN is fully connected before starting your stream. This prevents apps like the BBC from blocking your handshake.
 
----
-
 ## 🧹 5. Maintenance
 
 Advanced tools to help you troubleshoot, fix issues, and restart services.
@@ -87,8 +77,6 @@ Advanced tools to help you troubleshoot, fix issues, and restart services.
 *   **Clear VPN Profiles:** Closes the active network connection, purges saved profile data from device storage without wiping menu choices, and atomically clears the firewall killswitch to prevent network isolation.
 *   **Factory Reset:** Complete reset. Erases all tokens, database settings, and logs.
     *   *Note:* You must uninstall the add-on immediately after clicking this. This forces Kodi to empty its memory cache, otherwise your old settings will return when you reboot! Read the warning on your screen carefully.
-
----
 
 ## ⚖️ 6. Legal
 
