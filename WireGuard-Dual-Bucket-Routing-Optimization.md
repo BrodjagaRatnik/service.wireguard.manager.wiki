@@ -8,8 +8,6 @@ To bypass this without breaking ConnMan's internal daemon logic, we use a networ
 WireGuard.AllowedIPs = 0.0.0.0/1, 128.0.0.0/1
 ```
 
----
-
 ### 1. The Mathematical Breakdown (CIDR Notation)
 
 In standard IPv4 networking, a `/1` netmask locks down only the very first bit of an IP address. By splitting the address space using a `0` bit and a `1` bit, we slice the entire global internet exactly in half:
@@ -23,8 +21,6 @@ In standard IPv4 networking, a `/1` netmask locks down only the very first bit o
 
 **Combined Result:** Together, these two subsets cover 100% of all possible IPv4 addresses on earth, achieving the exact same total coverage as a standard `0.0.0.0/0` catch-all internet route.
 
----
-
 ### 2. Why This Fixes Routing Collisions (The Longest Prefix Match)
 
 The Linux kernel routes network traffic based on a strict fundamental rule called the **Longest Prefix Match (LPM)**. When multiple routes are available, **the most specific subnet mask always wins.**
@@ -35,8 +31,6 @@ The Linux kernel routes network traffic based on a strict fundamental rule calle
 Because a `/1` netmask is mathematically more specific than a `/0` default gateway mask, **the Linux kernel will always choose the `/1` VPN path for public internet payloads.** 
 
 This completely neutralizes ConnMan's ability to leak traffic or lock competing default routes on `eth0`, immediately eliminating connection dropouts, `curl` error status 28 timeouts, and speed test hangs.
-
----
 
 ### 3. Why Local Shares (Samba / SMB) and SSH Stay Unbroken
 
@@ -53,8 +47,6 @@ When you send a packet to your local Samba media server at `192.168.178.20`, the
 * **Route B:** The local home network (`/24`) via `eth0`
 
 Since a **`/24` netmask is far more specific than a `/1` mask**, Route B wins instantly. Local home file streaming and remote controls bypass the VPN tunnel and run at native gigabit hardware speeds over your local wire, while all outbound public web data is securely encrypted through the VPN interface.
-
----
 
 ### 🚀 Does this routing trick improve network speed?
 
